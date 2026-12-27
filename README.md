@@ -176,6 +176,15 @@ The rules never see Spawn. They read and write through the same door as their sa
 
 A player sees the list in four places: the attract loop shows it between games, a TOP TEN button sits beside HOW TO PLAY, a key opens it (T in The Last Invention, B in Sol Chaser, where T was taken), and the pause menu has a TOP TEN line. The page is drawn on the dot display by `spawn/table.js` from `board.rows`, five places a page, the flippers turn it, and the player's own line has its own colour. If the player is below tenth place, the bottom line gives their place and score. On a phone the button is left out for room; the attract loop and the pause menu show the list there.
 
+## The camera on phones
+
+`spawn/game/view.js` has two views for a tall screen, and a VIEW button (made in `spawn/table.js`) switches between them. The choice is saved for the player.
+
+- Whole table (the default): the camera swings low behind the flippers when the ball is there and climbs as the ball goes up the table. At every angle `fitTall` sets the distance so that the apron sits at the bottom edge, the back of the table stays below the dot display and the cabinet fits from side to side. Nothing is hidden under the display.
+- Close up: the view of a wide screen. It scrolls up and down with the ball and turns from side to side with it, centres again when the ball is at the flippers so both are in view, and moves over to the shooter lane for a plunge.
+
+`table.js` tells the camera how much of the screen the display takes (`V.cam.band`). If you put more buttons under the display, add their height there.
+
 ## What only a person can check
 
 The agent will tell you these are untested, and it is right:
