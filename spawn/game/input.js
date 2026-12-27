@@ -2,12 +2,12 @@
 import { P, R, key } from "./machine.js";
 import { wake } from "./sound.js";
 export const ui = { touch: false, menu: null, onMenu() {}, box: [0, 0, 0, 0], used: 0 };
-const MAP = { ShiftLeft: "leftflipper", KeyZ: "leftflipper", ArrowLeft: "leftflipper", ControlLeft: "leftflipper", ShiftRight: "rightflipper", Slash: "rightflipper", ArrowRight: "rightflipper", ControlRight: "rightflipper", Enter: "startgame", NumpadEnter: "startgame", Digit1: "startgame", Space: "plunger", ArrowDown: "plunger", KeyA: "lefttilt", KeyD: "righttilt", KeyW: "centertilt", ArrowUp: "centertilt", Escape: "menu", KeyP: "menu", KeyM: "mute", KeyC: "view", KeyV: "voice" };
+const MAP = { ShiftLeft: "leftflipper", KeyZ: "leftflipper", ArrowLeft: "leftflipper", ControlLeft: "leftflipper", ShiftRight: "rightflipper", Slash: "rightflipper", ArrowRight: "rightflipper", ControlRight: "rightflipper", Enter: "startgame", NumpadEnter: "startgame", Digit1: "startgame", Space: "plunger", ArrowDown: "plunger", KeyA: "lefttilt", KeyD: "righttilt", KeyW: "centertilt", ArrowUp: "centertilt", Escape: "menu", KeyP: "menu", KeyM: "mute", KeyC: "view", KeyV: "voice", KeyH: "help", F1: "help" };
 const held = {};
 export function press(k, d, src = "k") { // a button stays down while any key or thumb holds it
   const h = held[k] || (held[k] = new Set()), was = h.size > 0; if (d) h.add(src); else h.delete(src); const now = h.size > 0; if (was === now) return; if (d) { wake(); ui.used = 1; }
-  if (ui.menu || k === "menu" || k === "mute" || k === "view" || k === "voice") { if (d) ui.onMenu(k); if (d) return; if (ui.menu) return; }
-  if (["menu", "mute", "view", "voice"].includes(k)) return; if (d && k === "plunger" && !R.ingame && !R.enton) return key("startgame", true); key(k, d);
+  if (ui.menu || k === "menu" || k === "mute" || k === "view" || k === "voice" || k === "help") { if (d) ui.onMenu(k); if (d) return; if (ui.menu) return; }
+  if (["menu", "mute", "view", "voice", "help"].includes(k)) return; if (d && k === "plunger" && !R.ingame && !R.enton) return key("startgame", true); key(k, d);
 }
 export const release = () => { for (const k in held) if (held[k].size) { held[k].clear(); if (/flipper|plunger/.test(k)) key(k, false); } };
 const waiting = () => P.balls.some((b) => b.x > 868 && b.y > 1850 && Math.abs(b.vely) < 2), fingers = new Map();
@@ -19,7 +19,7 @@ export function listen() {
   addEventListener("keydown", (e) => { if (e.code.startsWith("Meta") || e.metaKey) return drop(); mods(e); const k = MAP[e.code]; if (!k || e.altKey) return; e.preventDefault(); press(k, true, e.code); }); // a repeat presses again: it mends a first press that was lost
   addEventListener("keyup", (e) => { if (e.code.startsWith("Meta")) return drop(); const k = MAP[e.code]; if (k) { e.preventDefault(); press(k, false, e.code); } mods(e); });
   addEventListener("blur", release); addEventListener("visibilitychange", release);
-  const down = (id, x, y) => { wake(); const [l, t, w, h] = ui.box; if (x > l - 8 && x < l + w + 8 && y < t + h + 12 && y > t - 12) { if (ui.menu) { press((x - l) / w < .3 ? "leftflipper" : (x - l) / w > .7 ? "rightflipper" : "startgame", true, id); return fingers.set(id, { k: (x - l) / w < .3 ? "leftflipper" : (x - l) / w > .7 ? "rightflipper" : "startgame", x, y }); } if (R.ingame && !R.vidon && !R.enton) return press("menu", true, id), press("menu", false, id); }
+  const down = (id, x, y) => { wake(); const [l, t, w, h] = ui.box; if (x > l - 8 && x < l + w + 8 && y < t + h + 12 && y > t - 12) { if (ui.menu) { press((x - l) / w < .3 ? "leftflipper" : (x - l) / w > .7 ? "rightflipper" : "startgame", true, id); return fingers.set(id, { k: (x - l) / w < .3 ? "leftflipper" : (x - l) / w > .7 ? "rightflipper" : "startgame", x, y }); } if (R.ingame && !R.vidon && !R.enton) return press("menu", true, id), press("menu", false, id); if (!R.ingame && !R.enton && !R.maton) return press("help", true, id), press("help", false, id); }
     const k = !R.ingame && !R.enton || R.vidon && x > canvas.width * .33 && x < canvas.width * .67 ? "startgame" : x < canvas.width / 2 ? "leftflipper" : waiting() ? "plunger" : R.enton && y < canvas.height * .6 ? "startgame" : "rightflipper"; press(k, true, id); fingers.set(id, { k, x, y }); };
   const up = (id) => { const f = fingers.get(id); if (f) { press(f.k, false, id); fingers.delete(id); } };
   const move = (id, x, y) => { const f = fingers.get(id); if (f && !f.n && f.y - y > 70 && Math.abs(x - f.x) < 60 && f.k !== "plunger") { f.n = 1; key(f.k === "leftflipper" ? "lefttilt" : "righttilt", true); } };
