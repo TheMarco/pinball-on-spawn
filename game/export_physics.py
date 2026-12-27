@@ -46,6 +46,6 @@ for n,P in(('rampl',LY.RAMP_L),('rampr',LY.RAMP_R),('rampc',LY.RAMP_C)):
     for a,b in zip(Q,Q[1:]):L.append(L[-1]+math.dist(a[:2],b[:2]))
     ramp.append(dict(n=n,open=1 if n=='rampc' else 0,p=[R(v) for q,l in zip(Q,L) for v in(*q,w0+(w1-w0)*l/L[-1])]))
 g=TB['Gate'];s=TB['Spinner']
-o=dict(walls=walls,trig=trig,kick=kick,bump=bump,flip=flip,ramp=ramp,gate=dict(c=[R(g['center']['x']),R(g['center']['y'])],len=g['length'],rot=g['rotation']),spin=dict(c=[s['center']['x'],s['center']['y']],len=s['length']),
+o=dict(size=[LY.W,LY.H],mid=LY.C,lane=round(2*LY.C-6),walls=walls,trig=trig,kick=kick,bump=bump,flip=flip,ramp=ramp,gate=dict(c=[R(g['center']['x']),R(g['center']['y'])],len=g['length'],rot=g['rotation']),spin=dict(c=[s['center']['x'],s['center']['y']],len=s['length']),
  lights={'l_'+low(k):[R(v[0]),R(v[1]),v[2],v[3],v[4],v[5]] for k,v in LY.L.items()},core=list(LY.CORE),box=list(LY.BOX),flash=[list(f) for f in LY.FLASH],leds=len(LY.LEDS))
 open(sys.argv[1],'w').write('// made by game/export_physics.py\nexport default '+json.dumps(o,separators=(',',':'))+';\n');print({k:len(v) for k,v in o.items() if hasattr(v,'__len__')},os.path.getsize(sys.argv[1]),'sets',len(sets))

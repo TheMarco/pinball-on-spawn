@@ -1,5 +1,6 @@
 // Moves what moves, sets the lamps, and carries the camera up and down the table with the ball.
 import { P, R, T } from "./machine.js";
+import TD from "./tabledata.js";
 import { PARTS } from "./store.js";
 import { mats, glo, lamps, emits, ballsB, NP } from "../look.js";
 import { fin } from "../screen.js";
@@ -60,27 +61,29 @@ const SHOTS = [
   [[4.4, 5.4, .4, -36, 38, 42], [1.4, 4.6, -4.4, -24, 20, 42], 10],
   [[0, 3.2, 4.6, -30, 0, 38], [0, 5.2, -2.2, -34, 0, 46], 9],
   [[-7.5, 9, 17, -24, -26, 36], [7.5, 9, 17, -24, 26, 36], 13]];
+// What the camera needs to know of the table comes from its layout, by way of tabledata.js: a table of another size is framed without a change here.
+const [TW, TH] = TD.size || [952.94, 2164.7], CX = TD.mid ?? 437, LANE = TD.lane ?? 868, K = TH / 2164.7;
 // A tall screen holds the whole table under the display. The camera swings low behind the flippers when the ball is there and climbs as the ball goes up the table;
 // at every angle it is set so that the apron sits at the bottom edge, the back of the table stays below the display and the cabinet fits from side to side.
 const seeY = (pitch, dist, y, fov, wide, X, Y) => { const ey = Math.sin(pitch) * dist, dz = Y / 100 - y / 100 - Math.cos(pitch) * dist, df = ey * Math.sin(pitch) - dz * Math.cos(pitch), du = -ey * Math.cos(pitch) - dz * Math.sin(pitch), tf = Math.tan(fov / 2); return [X / df / (tf * wide), du / df / tf]; };
 function fitTall(pitch, fov, wide, top) {
-  const at = (dist) => { let lo = -1000, hi = 3200; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (seeY(pitch, dist, m, fov, wide, 0, 2185)[1] < -1) lo = m; else hi = m; } return (lo + hi) / 2; };
-  let a = 6, b = 90; for (let i = 0; i < 22; i++) { const d = (a + b) / 2, y = at(d); if (seeY(pitch, d, y, fov, wide, 0, -70)[1] <= top && Math.abs(seeY(pitch, d, y, fov, wide, 5.2, 2185)[0]) <= 1) b = d; else a = d; }
+  const at = (dist) => { let lo = -1000, hi = 3200; for (let i = 0; i < 22; i++) { const m = (lo + hi) / 2; if (seeY(pitch, dist, m, fov, wide, 0, TH + 20)[1] < -1) lo = m; else hi = m; } return (lo + hi) / 2; };
+  let a = 6, b = 90; for (let i = 0; i < 22; i++) { const d = (a + b) / 2, y = at(d); if (seeY(pitch, d, y, fov, wide, 0, -70)[1] <= top && Math.abs(seeY(pitch, d, y, fov, wide, TW / 200 + .44, TH + 20)[0]) <= 1) b = d; else a = d; }
   return [b, at(b)];
 }
-let wantX = 437;
+let wantX = CX;
 export function follow(dt, W, H, time) {
   const wide = W / H, s = cam, tall = wide < 1.15, play = R.ingame || R.enton || R.maton;
   // the ball nearest the flippers leads, a ball riding a rail counts, a ball held in a hole does not; with nothing moving the view stays
-  let lead = -1, lx = 437; for (const b of P.balls) { const w = seenAt.get(b) || [b.x, b.y], still = b.lock && Math.hypot(b.x - w[0], b.y - w[1]) < .02; seenAt.set(b, [b.x, b.y]); if (still || b.r < 12 || R.isseed(b)) continue; const ly = b.x > 868 && b.y > 1500 ? 1700 : b.y + (b.lock ? 0 : Math.max(-260, Math.min(160, b.vely * 7))); if (ly > lead) { lead = ly; lx = b.x; } }
-  if (lead >= 0) { want = lead; wantX = lx; } if (!play) want = 1560;
+  let lead = -1, lx = CX; for (const b of P.balls) { const w = seenAt.get(b) || [b.x, b.y], still = b.lock && Math.hypot(b.x - w[0], b.y - w[1]) < .02; seenAt.set(b, [b.x, b.y]); if (still || b.r < 12 || R.isseed(b)) continue; const ly = b.x > LANE && b.y > 1500 * K ? 1700 * K : b.y + (b.lock ? 0 : Math.max(-260, Math.min(160, b.vely * 7))); if (ly > lead) { lead = ly; lx = b.x; } }
+  if (lead >= 0) { want = lead; wantX = lx; } if (!play) want = 1560 * K;
   // tall screens see nearly everything; wide ones look further up the table and scroll
-  const near_ = tall && s.close && !s.whole; /* a tall screen up close: the view of a wide screen, closer and lower, scrolling up and down with the ball and never sideways */ const fov = tall ? .8 : .62, tv = Math.tan(fov / 2), th = tv * wide, half = 5.35; let pitch = s.whole ? 1.1 : tall && !near_ ? 1.12 : .8, dist = near_ ? Math.max(14.6, .93 * half / th) : s.whole ? Math.max(half / th + 4, 34) : Math.max(half / th + (tall ? 3.2 : 1.2), tall ? 0 : 14.6), seen = dist * tv * 1.45 * 100;
-  let y; if ((tall && !near_) || s.whole) { const lo = 200 + seen * .62, hi = 1985 - seen * .6; y = lo < hi && !s.whole ? Math.min(hi, Math.max(lo, want)) : (lo + hi) / 2 - (tall ? seen * .06 : 0); }
-  else { const h = Math.sin(pitch) * dist, c = Math.cos(pitch) * dist, near = (c - h / Math.tan(pitch + fov / 2)) * 100, hi = 2150 - near /* low enough for the whole of both cards on the apron */, lo = 640, k = Math.max(0, Math.min(1, (want - 250) / 1350)); y = lo + (hi - lo) * k; }
-  if (tall && !s.whole && !near_) { const k = Math.max(0, Math.min(1, (want - 500) / 1150)); s.k = first || s.k == null ? k : s.k + (k - s.k) * (1 - Math.exp(-dt * 2.4)); pitch = 1.1 - .3 * soft(s.k); [dist, y] = fitTall(pitch, fov, wide, 1 - 2 * (s.band ?? .2) - .015); s.y = y; s.v = 0; }
+  const near_ = tall && s.close && !s.whole; /* a tall screen up close: the view of a wide screen, closer and lower, scrolling up and down with the ball and never sideways */ const fov = tall ? .8 : .62, tv = Math.tan(fov / 2), th = tv * wide, half = TW / 200 + .585; let pitch = s.whole ? 1.1 : tall && !near_ ? 1.12 : .8, dist = near_ ? Math.max(14.6, .93 * half / th) : s.whole ? Math.max(half / th + 4, 34) : Math.max(half / th + (tall ? 3.2 : 1.2), tall ? 0 : 14.6), seen = dist * tv * 1.45 * 100;
+  let y; if ((tall && !near_) || s.whole) { const lo = 200 * K + seen * .62, hi = 1985 * K - seen * .6; y = lo < hi && !s.whole ? Math.min(hi, Math.max(lo, want)) : (lo + hi) / 2 - (tall ? seen * .06 : 0); }
+  else { const h = Math.sin(pitch) * dist, c = Math.cos(pitch) * dist, near = (c - h / Math.tan(pitch + fov / 2)) * 100, hi = 2150 * K - near /* low enough for the whole of both cards on the apron */, lo = 640 * K, k = Math.max(0, Math.min(1, (want - 250 * K) / (1350 * K))); y = lo + (hi - lo) * k; }
+  if (tall && !s.whole && !near_) { const k = Math.max(0, Math.min(1, (want - 500 * K) / (1150 * K))); s.k = first || s.k == null ? k : s.k + (k - s.k) * (1 - Math.exp(-dt * 2.4)); pitch = 1.1 - .3 * soft(s.k); [dist, y] = fitTall(pitch, fov, wide, 1 - 2 * (s.band ?? .2) - .015); s.y = y; s.v = 0; }
   const a = (y - s.y) * 30 - s.v * 10.4; s.v += a * dt; s.y += s.v * dt; if (first) { s.y = y; s.v = 0; first = false; }
-  let ex = 437 / 100 - 4.7647 + .12, ey = Math.sin(pitch) * dist, ez = s.y / 100 - 10.8 + Math.cos(pitch) * dist, p = -pitch, yw = 0, f = fov;
+  let ex = CX / 100 - 4.7647 + .12, ey = Math.sin(pitch) * dist, ez = s.y / 100 - 10.8 + Math.cos(pitch) * dist, p = -pitch, yw = 0, f = fov;
   s.mix += ((play ? 1 : 0) - s.mix) * (1 - Math.exp(-dt * (play ? 2.6 : 1.4))); if (play && s.mix > .995) s.mix = 1; s.hud += ((s.ready ? 1 : 0) - s.hud) * (1 - Math.exp(-dt * 7)); let dip = 1;
   if (s.mix < 1) { shotAt += dt; let q = SHOTS[show]; if (shotAt > q[2]) { shotAt = 0; show = (show + 1) % SHOTS.length; q = SHOTS[show]; } const k = shotAt / q[2], v = q[0].map((a, i) => mix(a, q[1][i], i < 3 ? k : soft(k))), m = soft(s.mix); dip = Math.min(1, shotAt / .7, (q[2] - shotAt) / .5); dip = mix(Math.max(0, dip), 1, Math.min(1, s.mix * 4)); const back = tall ? 1.35 : 1;
     ex = mix(v[0], ex, m); ey = mix(v[1] * back, ey, m); ez = mix(v[2] * (tall && v[2] > 14 ? 1.25 : 1), ez, m); p = mix(v[3] * D, p, m); yw = mix(v[4] * D, 0, m); f = mix(v[5] * D * (tall ? 1.5 : 1), fov, m); }

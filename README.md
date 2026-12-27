@@ -185,7 +185,7 @@ A player sees the list in four places: the attract loop shows it between games, 
 
 HOW TO PLAY and TOP TEN are shown before a game and in the pause menu only, so no button sits over a ball in play. The VIEW button stays.
 
-This works for any table you build with the kit as long as it keeps the standard playfield size from `tools/layout.py`: the fit measures the table from its back wall to its apron and from side to side, and those numbers are in `fitTall`. Change them there if your table is longer, shorter or wider.
+This is automatic for any table you build with the kit. `game/export_physics.py` writes the table's width, length, centre line and shooter lane from `tools/layout.py` into `tabledata.js`, and the camera frames the table from those numbers. You edit nothing: your agent changes the layout, runs the export as it does after every layout change, and the phone views follow.
 
 `table.js` tells the camera how much of the screen the display takes (`V.cam.band`). If you put more buttons under the display, add their height there.
 
