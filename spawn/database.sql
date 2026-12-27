@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS scores (player TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, score INTEGER NOT NULL CHECK (score > 0 AND score <= 999999999999990), at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS scores_by_score ON scores (score DESC, at, player);

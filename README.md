@@ -21,7 +21,9 @@ The code in this repository is the second one, The Last Invention, a table about
 - The same table three times from the same sources: in Visual Pinball X, as a Blender model with baked light, and in the browser with physics at 1000 steps a second.
 - Rules written once in VBScript and translated to JavaScript by a script, so the browser game and the desktop table cannot drift apart.
 - Robots that play ten-minute games without a screen and count every shot, switch and award, so a target nobody can hit is found by a number.
-- Keyboard, gamepad and touch, wide and tall screens, up to four players, and a how-to-play menu on the display.
+- Keyboard, gamepad and touch, wide and tall screens, up to four players.
+- A HOW TO PLAY button at the top right (and the H key, and a tap on the display) that pages through the rules on the dot-matrix display.
+- A shared top ten: the best score of every player under their Spawn name, kept in the game's own database. No initials to enter.
 
 ## Quick start
 
@@ -161,6 +163,16 @@ node game/two.mjs                                              # two players in 
 # to the private build room; `spawn publish` is the step you take yourself
 (cd spawn && spawn preview --check && git push origin main)
 ```
+
+## The shared top ten
+
+Four files in `spawn/` make it, and they work for any table as they stand:
+
+- `database.sql`: one table, one row a player.
+- `scorePost.js` and `scoreRead.js`: the two database jobs. A post keeps the better of the old and new score and returns the best ten plus the asking player's own row.
+- `board.js`: asks when the attract loop runs, posts when a game ends, and retries after a failure.
+
+The rules never see Spawn. They read and write through the same door as their saved values (`LoadValue` and `SaveValue`): `ONLINE`, `TOP0` to `TOP9` and `MINE` to read, `POST` to send a finished score. `spawn/table.js` answers those from the board. In Visual Pinball nothing answers, so the desktop table keeps its own five lines with initials. Scores travel as text because pinball scores outgrow 32 bits.
 
 ## What only a person can check
 

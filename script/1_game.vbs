@@ -366,6 +366,24 @@ Sub SaveScores() ' the test robot does not get to keep its scores
 	SaveValue cGame, "LOOP", CStr(LoopBest)
 	For i = 0 To 4 : SaveValue cGame, "HS" & i, HSN(i) & "|" & FixS(HSS(i)) : Next
 End Sub
+' The browser game keeps one list for everyone who plays, by their Spawn name: the best ten. The host answers ONLINE, TOP0 to TOP9 and MINE
+' like saved values, and takes a finished score as POST. A table with no host (Visual Pinball) answers nothing and keeps its own five lines with initials.
+Dim Online, TopN(9), TopS(9), TopCount, MineR : Online = False : TopCount = 0 : MineR = 0
+Sub BoardRead()
+	Dim i, v, a
+	Online = (LoadValue(cGame, "ONLINE") = "1") : If Not Online Then Exit Sub
+	TopCount = 0 : MineR = 0
+	For i = 0 To 9
+		v = LoadValue(cGame, "TOP" & i) : If v = "" Then Exit For
+		a = Split(v, "|") : If UBound(a) <> 1 Then Exit For
+		TopN(i) = UCase(a(0)) : TopS(i) = CDbl(a(1)) : TopCount = i + 1
+	Next
+	v = LoadValue(cGame, "MINE") : If v <> "" Then a = Split(v, "|") : MineR = CLng(a(0))
+End Sub
+Sub TopRow(i, y) ' one line of the list: place and name left, score right. The player's own line is amber
+	If i >= TopCount Then Exit Sub
+	TextAt (i + 1) & " " & Left(TopN(i), 12), 0, IIf_(i + 1 = MineR, "a", "c"), 10, y : TextR Num(TopS(i)), 0, "w", 184, y
+End Sub
 Function Rank(s)
 	Dim i : Rank = -1
 	For i = 0 To 4 : If s > HSS(i) Then Rank = i : Exit Function
@@ -373,6 +391,14 @@ Function Rank(s)
 End Function
 Dim EntOn, EntP, EntPos, EntCh, EntTxt, EntRank, EntIdle, Letters : EntOn = False : Letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?-."
 Sub EnterNext() ' goes through the players who earned a line, then the match
+	Dim b, i
+	BoardRead
+	If Online Then ' no initials: the best score of this game goes up under the player's own name
+		b = 0 : For i = 0 To Players - 1 : If P(i, kScore) > b Then b = P(i, kScore)
+		Next
+		If BotMode = "" And b > 0 Then SaveValue cGame, "POST", FixS(b)
+		EntOn = False : SaveScores : MatchStart : Exit Sub
+	End If
 	Do While EntP < Players
 		EntRank = Rank(P(EntP, kScore))
 		If EntRank >= 0 Then
@@ -534,7 +560,7 @@ Sub Attract()
 End Sub
 Sub AttractTick()
 	Dim i
-	AttT = AttT + 1
+	AttT = AttT + 1 : If AttT Mod 20 = 1 Then BoardRead
 	If AttT Mod 55 = 0 Then SetGI (AttT \ 55) Mod 8
 	For i = 0 To AllN - 1
 		Select Case (AttT \ 80) Mod 5
@@ -549,6 +575,7 @@ End Sub
 Sub AttractDraw()
 	Dim k, i : k = (AttT \ 45) Mod 15
 	RaceOff
+	If k = 7 And Online And TopCount > 5 Then k = 15
 	If (k = 1 Or k = 7) And Not Played1 Then k = 0
 	Select Case k
 		Case 0, 6 : Scene "title" : TextC "LAST INVENTION", 2, "w", 3 : If Int(GT) Mod 2 = 0 Then TextC "PRESS START", 1, "c", 43
@@ -560,10 +587,17 @@ Sub AttractDraw()
 				TextC "LAST GAME", IIf_(Players = 2, 0, 1), "a", IIf_(Players = 2, 0, 2)
 				For i = 0 To Players - 1 : TextC Num(P(i, kScore)), 1, "w", IIf_(Players = 2, 9 + i * 16, 21) : Next
 			End If
-		Case 2 : Scene "dark" : TextC "THE LAST INVENTOR", 1, "a", 3 : TextC HSN(0), 1, "c", 22 : TextC Num(HSS(0)), 1, "w", 42
+		Case 2
+			Scene "dark" : TextC "THE LAST INVENTOR", 1, "a", 3
+			If Online And TopCount > 0 Then TextC TopN(0), 1, "c", 22 : TextC Num(TopS(0)), 1, "w", 42 Else TextC HSN(0), 1, "c", 22 : TextC Num(HSS(0)), 1, "w", 42
+		Case 15 : Scene "dark" : For i = 5 To 9 : TopRow i, (i - 5) * 8 : Next
 		Case 3
 			Scene "dark"
-			For i = 1 To 4 : TextAt (i + 1) & " " & HSN(i), 0, "c", 24, 3 + (i - 1) * 9 : TextR Num(HSS(i)), 0, "w", 168, 3 + (i - 1) * 9 : Next
+			If Online And TopCount > 1 Then
+				For i = 1 To 4 : TopRow i, 3 + (i - 1) * 9 : Next
+			Else
+				For i = 1 To 4 : TextAt (i + 1) & " " & HSN(i), 0, "c", 24, 3 + (i - 1) * 9 : TextR Num(HSS(i)), 0, "w", 168, 3 + (i - 1) * 9 : Next
+			End If
 		Case 4 : Scene "stage" & (1 + (AttT \ 540) Mod 8) : TextC "EIGHT STAGES", 1, "w", 3 : TextC "1956 TO THE END", 1, "a", 43
 		Case 5 : Scene "train" : TextC "TRAINING RUN", 2, "w", 3 : TextC "LOSS GOES DOWN. USUALLY.", 0, "c", 51
 		Case 8 : Scene "rsi" : TextC "IT IMPROVES", 1, "w", 3 : TextC "ITSELF", 1, "w", 22 : TextC "YOU ARE STILL NEEDED. FOR NOW.", 0, "c", 51
@@ -1053,7 +1087,7 @@ End Sub
 ' BudT: seconds of compute budget left. FundT: tenths of a second to find new funding when it is gone
 Dim ModeN, ModeA, ModeB, ModeC, ModeT, ModeSum, FundT, FundUsed, BudT, BudMax, LieK, LieT : ModeN = -1 : FundT = 0 : BudT = 60 : BudMax = 60 : LieK = -1 : LieT = 0
 Sub ModeStart(n)
-	ModeN = n : ModeA = 0 : ModeB = 0 : ModeC = 0 : ModeT = 0 : ModeSum = 0 : FundUsed = False : LieK = -1 : LieT = 0
+	ModeN = n : ModeA = 0 : ModeB = 0 : ModeC = 0 : ModeT = 0 : ModeIdle = 0 : ModeSum = 0 : FundUsed = False : LieK = -1 : LieT = 0
 	BudMax = StageSec(n) : BudT = BudMax : SetF kReady, 0 : Cnt 14
 	If F(kPlayed + n) = 0 Then SetF kPlayed + n, 1
 	Say "stage" & (n + 1), StageName(n), "STAGE " & (n + 1), 18, 4 : Say "m" & (n + 1), ModeTitle(n), "", 22, 4
@@ -1081,12 +1115,27 @@ Function ModeLine()
 		Case 0 : ModeLine = "NEXT: ANY NEW SHOT  " & ModeC & " OF 3"
 		Case 1 : ModeLine = IIf_(ModeA >= 60, "ANY SHOT: PERCEPTRON", "SPINNER AND BUMPERS " & Int(ModeA / 60 * 100) & "%")
 		Case 2 : ModeLine = "R-E-D TARGETS: LAYER " & (ModeC + 1) & " OF 3"
-		Case 3 : ModeLine = IIf_(ModeC = 3, "MOVE 37: THE SEED " & Int(ModeB / 10), "STONE " & (ModeC + 1) & ": " & RoadName(ModeA))
-		Case 4 : ModeLine = Array("7", "5", "3", "2")(IIf_(ModeC > 3, 3, ModeC)) & " NM: " & IIf_(FabOn, RoadName(ModeA), "WAIT FOR IT")
-		Case 5 : ModeLine = "RACKS " & ModeC & " OF 12  HEAT " & Int(ModeA) & "%"
-		Case 6 : ModeLine = "TRUST ME: " & RoadName(ModeA)
+		Case 3 : ModeLine = IIf_(ModeC = 3, "MOVE 37: THE SEED " & Int(ModeB / 10), "STONE " & (ModeC + 1) & ": " & ModeAim)
+		Case 4 : ModeLine = Array("7", "5", "3", "2")(IIf_(ModeC > 3, 3, ModeC)) & " NM: " & IIf_(FabOn, ModeAim, "WAIT FOR IT")
+		Case 5 : ModeLine = "RACKS " & ModeC & " OF 9  HEAT " & Int(ModeA) & "%"
+		Case 6 : ModeLine = "TRUST ME: " & ModeAim
 		Case 7 : ModeLine = IIf_(Int(GT / 2) Mod 2 = 0, RoadName(ModeA) & " PAYS " & Mil(ModeB), "REFUSE: R-E-D  " & ModeC & " OF 3")
 	End Select
+End Function
+Dim ModeIdle : ModeIdle = 0 ' tenths of a second since this stage last paid
+' A stage that names one shot helps a player who cannot find it: after 15 seconds without a hit the shots beside it count too, after 30 any main shot does.
+Function ModeNear(k)
+	If k > 6 Then ModeNear = False : Exit Function
+	If ModeIdle >= 300 Then
+		ModeNear = True
+	ElseIf ModeIdle >= 150 Then
+		ModeNear = (Abs(k - ModeA) <= 1)
+	Else
+		ModeNear = (k = ModeA)
+	End If
+End Function
+Function ModeAim() ' how the display names it
+	ModeAim = RoadName(ModeA) : If ModeIdle >= 300 Then ModeAim = "ANY SHOT" Else If ModeIdle >= 150 Then ModeAim = "NEAR " & ModeAim
 End Function
 Function ModeWants(k) ' is this shot worth something to the stage?
 	ModeWants = False
@@ -1095,15 +1144,15 @@ Function ModeWants(k) ' is this shot worth something to the stage?
 		Case 0 : ModeWants = (k < 7 And (ModeA And 2 ^ k) = 0)
 		Case 1 : If ModeA >= 60 Then ModeWants = (k < 7) Else ModeWants = (k = 0)
 		Case 2 : ModeWants = False
-		Case 3 : If ModeC = 3 Then ModeWants = (k = 7) Else ModeWants = (k = ModeA)
-		Case 4 : ModeWants = (k = ModeA And FabOn)
+		Case 3 : If ModeC = 3 Then ModeWants = (k = 7) Else ModeWants = ModeNear(k)
+		Case 4 : ModeWants = (ModeNear(k) And FabOn)
 		Case 5 : ModeWants = (k = 1 Or k = 0 Or k = 6 Or k = 2 Or k = 4)
-		Case 6 : ModeWants = (k = ModeA)
+		Case 6 : ModeWants = ModeNear(k)
 		Case 7 : ModeWants = (k = ModeA)
 	End Select
 End Function
 Sub ModePay(ByVal n, a) ' a hit in a stage
-	AddScore n * RaceK : ModeSum = ModeSum + Award : BudT = BudT + 8 : If BudT > BudMax Then BudT = BudMax
+	ModeIdle = 0 : AddScore n * RaceK : ModeSum = ModeSum + Award : BudT = BudT + 8 : If BudT > BudMax Then BudT = BudMax
 	Say "m" & (ModeN + 1), a, Num(Award), 15, 3 : Sfx "shot", 0.9 : Show 2, 8
 End Sub
 Sub Thaw(n)
@@ -1140,7 +1189,7 @@ Sub ModeShot(k)
 		Case 5
 			If k = 1 Then
 				ModeC = ModeC + 3 : ModeA = ModeA + 22 : ModePay 1500000, "3 RACKS  HEAT " & Int(ModeA) & "%"
-				If ModeC >= 12 Then ModeDone
+				If ModeC >= 9 Then ModeDone
 			Else
 				ModeA = ModeA - 30 : If ModeA < 0 Then ModeA = 0
 				ModePay 500000, "COOLANT  HEAT " & Int(ModeA) & "%" : Sfx "cool", 0.8
@@ -1157,7 +1206,7 @@ Sub ModeTick()
 		If FundT = 0 Then ModeEnd False
 		Exit Sub
 	End If
-	ModeT = ModeT + 1
+	ModeT = ModeT + 1 : ModeIdle = ModeIdle + 1
 	If ModeN = 3 And ModeC = 3 Then
 		ModeB = ModeB - 1
 		If ModeB <= 0 Then ModeC = 4 : ModeA = NextRoad(-1) : Say "m4", "STONE PLACED", "A HUMAN MOVE", 15, 3 : Sfx "tick", 0.7
@@ -1490,7 +1539,7 @@ Sub AgiHit(i)
 	Dim a
 	If Tilted Or Not InGame Then Exit Sub
 	Cnt 7 : AddScore 50000
-	If ModeN = 5 And FundT = 0 Then ModeC = ModeC + 1 : ModePay 300000, "ONE RACK" : If ModeC >= 12 Then ModeDone : Exit Sub
+	If ModeN = 5 And FundT = 0 Then ModeC = ModeC + 1 : ModePay 300000, "ONE RACK" : If ModeC >= 9 Then ModeDone : Exit Sub
 	If F(kAgi + i) = 1 Then Sfx "tick", 0.5 : Exit Sub
 	SetF kAgi + i, 1 : Sfx "target", 0.7
 	If F(kAgi) + F(kAgi + 1) + F(kAgi + 2) = 3 Then

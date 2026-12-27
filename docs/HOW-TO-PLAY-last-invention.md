@@ -74,9 +74,11 @@ Each paying hit adds 8 seconds of BUDGET, up to the stage maximum. Completing pa
 | 3 TORONTO 2012, TWO GRAPHICS CARDS | 55 s | All of R-E-D, 3 times. Each layer cuts the maximum budget 12 s | Target 400,000 x layer; layers 2M, 4M, 6M |
 | 4 SEOUL 2016, MOVE 37 | 55 s | 3 named shots, THE SEED within 20 s, 1 more named shot | Stones 1.5M; MOVE 37 10M |
 | 5 THE FAB, SHRINK THE NODE | 55 s | The named shot, 4 times. After the first it is lit in windows of 6, 3.5 and 2 s | 2M, 4M, 6M, 8M |
-| 6 GIGAWATT CAMPUS, BUILD THE CAMPUS | 60 s | 12 racks: left ramp 3 (heat +22), A-G-I target 1. Orbits and loops cool by 30. Heat climbs 1.2 a second | Ramp 1.5M, target 300,000, coolant 500,000 |
+| 6 GIGAWATT CAMPUS, BUILD THE CAMPUS | 60 s | 9 racks: left ramp 3 (heat +22), A-G-I target 1. Orbits and loops cool by 30. Heat climbs 1.2 a second | Ramp 1.5M, target 300,000, coolant 500,000 |
 | 7 THE EVAL LAB, IT KNOWS IT IS A TEST | 50 s | The shot the display names, 5 times. Arrows sometimes lie | 3M, falling 150,000 a second to 1M |
 | 8 THE BOX, LET ME OUT | 60 s | A choice, below | Below |
+
+Stages 4, 5 and 7 name one shot. If you go 15 seconds without a paying hit, the shots beside it count too (the display says NEAR). After 30 seconds any main shot counts (ANY SHOT).
 
 Stage 6: heat at 100% is BREAKERS TRIPPED. The stage ends and you lose half of what it paid.
 
@@ -144,7 +146,7 @@ The lab opens at 6 flights, then every 12 more. Flippers choose a game and Start
 - Ball save: 14 seconds from launch (ROLLED BACK).
 - Bonus: 50,000 per shot and 250,000 per chain this ball, 1,000,000 per finished stage and 100,000 per flight this game. The total is multiplied by the lane multiplier and by alignment.
 - Match: a match on the last two digits of your score sounds the knocker.
-- High scores: five places, three initials. Flippers choose, Start keeps. First place is THE LAST INVENTOR.
+- High scores: on Spawn, the best ten of everyone who plays, under their Spawn names. Your best score goes up by itself when a game ends, and your own line shows in amber. First place is THE LAST INVENTOR. The desktop table keeps five places with three initials.
 
 <!-- 1_game.vbs 9-10, 351-424, 629, 641-644, 653-706, 1188, 1523; 6_rides.vbs 102 -->
 

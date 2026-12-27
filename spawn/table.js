@@ -8,6 +8,7 @@ import { mute, hush } from "./game/sound.js";
 import { loadDisplay, drawDisplay, setOver, setHint, line, wash } from "./game/display.js";
 import * as V from "./game/view.js";
 import { dev } from "./dev.js";
+import { board, boardStep, refresh, best } from "./board.js";
 export const G = { P, R, T, V, key, L, fin, ready: false, speed: 1, host };
 const paint = (k, b) => { const c = L.paperOf[k], x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close(); gpu.writeTexture(c); if (k === "skinIn") L.turns.skin = 30; };
 async function load() {
@@ -19,9 +20,12 @@ async function load() {
 }
 let made = false, eye = null, left = 0, idle = 0, shots = 0; const warned = {};
 // done from the frame loop, on every player's own device; the room's rules would do it once for everybody
-const sit = () => { if (made || !me) return; made = true; for (const k of ["solid", "wire", "clear", "ball"]) spawn({ at: [1, 0, 0, 0], [k]: true, seat: true, player: me }); eye = spawn({ at: [1, 0, 9, 12], rotation: [-.9, 0, 0], camera: .7, seat: true, player: me }); };
+let helpBtn = null;
+const sit = () => { if (made || !me) return; made = true; for (const k of ["solid", "wire", "clear", "ball"]) spawn({ at: [1, 0, 0, 0], [k]: true, seat: true, player: me }); eye = spawn({ at: [1, 0, 9, 12], rotation: [-.9, 0, 0], camera: .7, seat: true, player: me }); helpBtn = spawn({ seat: true, player: me, press: {}, class: "htp", style: "position:absolute;top:14px;right:14px;height:44px;padding:0 14px 0 10px;display:flex;align-items:center;gap:10px;background:rgba(12,10,24,.86);border:2px solid #35e0c8;border-radius:10px;box-shadow:0 3px 0 #0a6b62;cursor:pointer;font:italic 800 15px system-ui,sans-serif;letter-spacing:.04em;color:#fff;z-index:5; &:hover { background:rgba(24,34,52,.95); } &:active { transform:translateY(2px);box-shadow:0 1px 0 #0a6b62; } @media (max-width:700px) { display:none; }", children: [{ text: "?", style: "width:26px;height:26px;border-radius:50%;background:#35e0c8;color:#0c0a18;display:flex;align-items:center;justify-content:center;font:800 17px system-ui,sans-serif;" }, { class: "t", text: "HOW TO PLAY" }, { class: "k", text: "H", style: "border:1.5px solid #8a8fa8;border-radius:5px;padding:1px 7px;font:600 12px system-ui,sans-serif;color:#c9cde0;" }] }); };
 let save = {}; const keep = () => { try { storage.write("pinball", new TextEncoder().encode(JSON.stringify(save)).buffer).catch(() => {}); } catch {} };
-host.load = (k) => save[k] ?? ""; host.save = (k, v) => { save[k] = v; keep(); };
+// the rules ask the shared board through the same door as their saved values: ONLINE, TOP0 to TOP9 and MINE to read, POST to send a finished score
+host.load = (k) => { if (k === "ONLINE") return board.ready ? "1" : ""; if (k === "MINE") { const m = board.mine; return m ? m.rank + "|" + m.name + "|" + m.score : ""; } if (k.startsWith("TOP")) { const r = board.rows.find((r) => r.rank === +k.slice(3) + 1); return r ? r.name + "|" + r.score : ""; } return save[k] ?? ""; };
+host.save = (k, v) => { if (k === "POST") { best(v); refresh(); return; } save[k] = v; keep(); };
 const options = () => { host.options["LUMEN speaks"] = save.voice ?? 1; host.options["Music volume"] = (save.music ?? 6) / 10; mute(!!save.mute); V.cam.whole = !!save.whole; };
 (async () => { try { const b = await storage.read("pinball"); if (b) save = JSON.parse(new TextDecoder().decode(b)) || {}; } catch {} options(); start(); await load(); G.ready = V.cam.ready = true; console.log("machine ready"); })().catch((e) => console.error("load", e.message, e.stack));
 listen();
@@ -33,6 +37,7 @@ const menu = (on) => { ui.menu = on ? { n: 0 } : null; if (on) release(); hush(o
 ui.onMenu = (k) => { const m = ui.menu; if (k === "mute") return change(4); if (k === "view") return change(5); if (k === "voice") return change(2); if (k === "help") { if (m && m.help != null) { m.help = null; if (m.only) menu(false); } else { if (!m) { menu(true); ui.menu.only = true; } ui.menu.help = 0; } return; } if (k === "menu") { if (m) menu(false); else if (R.ingame) menu(true); return; } if (!m) return; if (m.help != null) { if (k === "leftflipper") m.help = (m.help + HELP.length - 1) % HELP.length; else if (k === "rightflipper") m.help = (m.help + 1) % HELP.length; else if (k === "startgame" || k === "plunger") { m.help = null; if (m.only) menu(false); } return; } if (k === "leftflipper") m.n = (m.n + items.length - 1) % items.length; else if (k === "rightflipper") m.n = (m.n + 1) % items.length; else if (k === "startgame" || k === "plunger") { if (m.n === 0) menu(false); else if (m.n === 1) m.help = 0; else if (m.n === 6) { menu(false); leave(); } else change(m.n); } };
 const leave = () => { R.leavegame(); for (const b of P.balls) if (b.x > 868 && b.y > 1500 && !b.lock) b.vely = -48; };
 on("frame", (now, dt) => {
+  boardStep(); if (!R.ingame) refresh(); if (helpBtn?.press?.pressed) ui.onMenu("help");
   sit();
   if (now < 30) for (const t of having("stand")) destroy(t);
   if (!(dt > 0) || !(dt < 1e3)) { if (!warned.dt) { warned.dt = 1; console.warn('frame time', String(dt)); } dt = .016; } dt = Math.max(.001, Math.min(.12, dt)); pads(); if (G.ready && !G.hold && !ui.menu) { left += dt * 1000 * G.speed; let n = Math.min(120 * G.speed, Math.floor(left)); left -= n; if (left > 200) left = 0; while (n--) tick(); frame(); }
