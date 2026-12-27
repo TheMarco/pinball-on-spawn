@@ -9,6 +9,7 @@ import { loadDisplay, drawDisplay, setOver, setHint, line, wash } from "./game/d
 import * as V from "./game/view.js";
 import { dev } from "./dev.js";
 import { highlights } from "./highlights.js";
+import { tipJar } from "./tipJar.js";
 import { board, boardStep, refresh, best } from "./board.js";
 export const G = { P, R, T, V, key, L, fin, ready: false, speed: 1, host };
 const paint = (k, b) => { const c = L.paperOf[k], x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(b, 0, 0, c.width, c.height); if (b.close) b.close(); gpu.writeTexture(c); if (k === "skinIn") L.turns.skin = 30; };
@@ -44,6 +45,7 @@ on("frame", (now, dt) => {
   if (!(dt > 0) || !(dt < 1e3)) { if (!warned.dt) { warned.dt = 1; console.warn('frame time', String(dt)); } dt = .016; } dt = Math.max(.001, Math.min(.12, dt)); pads(); if (G.ready && !G.hold && !ui.menu) { left += dt * 1000 * G.speed; let n = Math.min(120 * G.speed, Math.floor(left)); left -= n; if (left > 200) left = 0; while (n--) tick(); frame(); }
   if (dev && G.ready) dev(G, now);
   if (G.ready && !dev) highlights();
+  tipJar(G.ready && !R.ingame && !R.enton && !R.maton && !ui.menu && !G.noHud, now);
   V.moveParts(dt); V.lights(dt, now); const o = V.follow(dt, canvas.width, canvas.height, now); if (eye) { eye.at = o.at; eye.rotation = o.rotation; eye.camera = o.camera; }
   if (G.ready && drawDisplay()) gpu.writeTexture(L.dots);
   if (L.turns.skin > 0) L.turns.skin--;

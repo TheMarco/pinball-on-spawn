@@ -2,6 +2,8 @@ name: "Last Invention Pinball"
 description: "What if artificial superintelligence is the last thing humanity ever invents? Train an AI on a pinball machine. Hit the left ramp to make it smarter, the right to keep it aligned. Race through eight stages, unleash multiball, and face the Singularity. Your shots decide how it ends."
 engine:
   core: 2
+sell:
+  tip: { name: "Tip the creator", price: 10, least: 1 }
 
 achievements:
   skillShot: {"name": "Right on Cue", "description": "Land a Few-Shot or Zero Shot.", "trophy": "trophies/skillShot.json"}

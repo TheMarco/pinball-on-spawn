@@ -24,7 +24,7 @@ Dim P(3, 59)
 Dim Cur, Players, BallNo, InGame, BIP, Tilted, TiltN, Waiting, GT
 Dim StageName, StageSec, CapName
 StageName = Array("DARTMOUTH 1956", "THE WINTER 1974", "TORONTO 2012", "SEOUL 2016", "THE FAB", "GIGAWATT CAMPUS", "THE EVAL LAB", "THE BOX")
-StageSec = Array(50, 55, 55, 55, 55, 60, 60, 60)
+StageSec = Array(50, 55, 55, 65, 65, 60, 60, 60)
 CapName = Array("NOTHING YET", "PERCEPTRON", "EXPERT SYSTEM", "DEEP NET", "LANGUAGE MODEL", "AGENT", "AGI")
 
 Dim ArrowL, StageL, LaneL, DataL, AgiL, MultL, DropLamp, SeedL, CapL, AliL, RedDrops, DataT, AllL(79), AllX(79), AllY(79), AllN

@@ -1,25 +1,25 @@
 {
   "schemaVersion": 1,
-  "basedOnSpecVersion": 52,
-  "updatedAt": "2026-12-27T17:06:29.477Z",
-  "summary": "Last Invention Pinball is a single-space, locally rendered 3D table driven by converted VBScript rules and custom physics. table.js joins simulation, controls, camera, dot display, packed assets, scores and awards.",
+  "basedOnSpecVersion": 60,
+  "updatedAt": "2026-12-27T17:55:52.304Z",
+  "summary": "Last Invention Pinball is a single-space, locally rendered 3D pinball table driven by converted VBScript rules and custom physics. table.js joins play, display, scores, awards and the new idle-only tip jar.",
   "scriptPaths": [],
   "places": [
     "space 1 - pinball room; table.js creates each player's local render parts and camera. under.yml seeds their persistent under/ribbons thing below the floor at [1,0,-60,0]."
   ],
   "kit": [
-    "interface - table.js makes the CSS HOW TO PLAY button; game/display.js draws menu/help on the dot display, with palette and round lit dots in look.js.",
-    "screens - table.js menu: Play On, How to Play, Lumen, Music, Sound, View, Leave Game; gameplay display in game/display.js; final image passes in screen.js.",
+    "interface - table.js builds HOW TO PLAY and TOP TEN buttons inline; tipJar.js builds the idle TIP JAR button. Colors, borders and lettering are inline CSS/text; display palette and lit-dot look are in look.js.",
+    "screens - table.js menu: Play On, How to Play, Top Ten, Lumen, Music, Sound, View, Leave Game; game/display.js draws play/help; screen.js owns final image passes.",
     "mods - no mods/<name> or mod catalog is listed.",
     "characters/models - game/store.js PARTS.parts and PARTS.at catalog table pieces; table.js loads packed meshes and game/view.js transforms them; game/physics.js simulates balls.",
-    "pictures - game/assets.js loads packed WebP; game/dotnames.js names display sprites. look.js says round lit dots on 192x64. Example: cdn/value.f8543a23aabcd323d04da521c751caf9fffa81dfc13ff5287a9c7a35a0c99cbe.zip.",
+    "pictures - game/assets.js loads packed WebP; game/dotnames.js names display sprites. Ten layered 15x16 pixel trophies use midnight blue/gold/neon. Example: cdn/value.2609c685db5a8d62be6206c6c9b80805aa41ab21606c1fe8a4e1cedc598e58b2.webp.",
     "sounds - game/sound.js plays fx_, vo_ and mus_ names from game/store.js packs. VO archive: cdn/value.ce65b373888d36b9ec3b3d50cabe55e533b3362d63451af842989e871049311e.zip.",
     "effects and materials - solid.js, wire.js, clear.js and ball.js draw packed geometry with shaders; look.js owns reflections, baked lighting and material buffers; screen.js owns post passes.",
     "repeated play parts - game/physics.js builds walls, ramps, bumpers, triggers, kickers, flippers, spinner and balls from game/tabledata.js; game/rules.js applies table rules."
   ],
   "roots": [
     "world.yml - tools run in order: table, then feat.",
-    "table.js - main tool; starts the machine, loads packed assets, creates local table/camera and help UI, and runs the frame loop.",
+    "table.js - main tool; starts the machine, loads packed assets, creates local table/camera and help/top buttons, manages the frame loop and calls tipJar().",
     "feat.js - second tool; turns player ribbon awards into medal jobs and removes completed or failed medal things."
   ],
   "shared": [
@@ -30,7 +30,7 @@
     "look.js - shared WebGPU textures, geometry buffers, lighting/material arrays and shader used by solid.js, wire.js, clear.js and ball.js.",
     "game/assets.js and game/store.js - unpack named ZIP data, meshes and WebP; table.js loads mesh/art, game/sound.js uses pack() for audio.",
     "game/input.js - keyboard, pad, touch UI and rule key dispatch; game/sound.js - audio context, archive groups and rule host callbacks.",
-    "board.js - score cache and request state; scoreRead.js and scorePost.js database jobs use database.sql."
+    "board.js - score cache and request state; scoreRead.js and scorePost.js database jobs use database.sql; tipJar.js manages its local button and buy flow."
   ],
   "ownership": [
     "solid.js, wire.js, clear.js, ball.js - local bool render properties; draw packed geometry or instanced steel balls with their shaders/pipeline.",
@@ -40,7 +40,7 @@
     "stamped.js - u16 award bitmask on the player thing; feat.js writes bits after creating medal jobs.",
     "medal.js - name, step, done, error job fields; feat.js destroys completed or failed medal things.",
     "scoreRead.js - rows, done, error; scorePost.js - name, score, at, rows, done, error; board.js consumes results.",
-    "table.js - owns local loop, G aggregate, view/menu controls and seat spawns; host saved values and ONLINE/TOPn/MINE/POST map to board and local storage."
+    "table.js - owns local loop, G aggregate, view/menu controls, top/help buttons and seat spawns; tipJar.js owns its local button bounds/thanks state and opens spawn:buy/tip."
   ],
   "flows": [
     "world.yml → table.js then feat.js; table.js starts game/machine.js and runs tick/frame from on(\"frame\"), using an accumulator for simulation steps.",
@@ -51,10 +51,10 @@
     "game/view.js writes camera pose and screen fin → table.js updates camera thing; screen.js uses fin in image passes.",
     "game/rules.js T.dmdback/vidsprites/glyphs → game/display.js draws 192x64 dots and menu/help; table.js uploads look.js dots to GPU texture.",
     "table.js host.load/save ↔ board.js: ONLINE/TOPn/MINE read rows; POST calls best(); boardStep() spawns scoreRead/scorePost for the player.",
-    "scoreRead.js and scorePost.js jobs → board.js parses rows/mine, updates cache and destroys finished or errored job things.",
+    "scoreRead.js and scorePost.js jobs → board.js parses rows/mine, updates cache and destroys finished or errored job things; Top Ten menu/button and T key open the board display.",
     "highlights.js observes milestones and writes under.ribbons → feat.js observes changed ribbons/player/stamped, spawns medal and sets stamped bits.",
     "medal.js jobs → Spawn award processing; feat.js destroys medal things when done or error is set.",
-    "game/rules.js sound requests → game/vb.js host callbacks → game/sound.js decoding/playback via game/assets.js pack() and game/store.js paths."
+    "table.js shows tipJar.js only while idle; tipJar.js reads me.owns for tip purchases and opens spawn:buy/tip, while game/input.js uses onJar() to keep touch presses off the jar."
   ],
   "behaviorFamilies": [
     "game/physics.js - shared collision/motion for walls, ramps, bumpers, triggers, kickers, flippers, spinner and balls; shape data and coordinates vary.",
@@ -68,7 +68,7 @@
     "game/physics.js units: 50 = one ball; x right, y toward player, z up. Simulation step is one millisecond, distinct from rendered frames.",
     "game/store.js PARTS order, geometry COUNTS, packed meshes and look.js matrices/buffers are coupled; game/view.js indexes arrays by PARTS order.",
     "game/display.js draws base scene, sprites and glyphs; table.js overlays menu/help. Display imagery is 192x64 dots from packed assets.",
-    "table.js stores preferences under key pinball; high scores use database jobs, while under.yml ribbon/stamped fields persist per player."
+    "table.js stores preferences under key pinball; high scores use database jobs, while under.yml ribbon/stamped fields persist per player. Tip jar is gated by idle/game/menu state."
   ],
-  "basedOnManifest": "7f9b864841af54fba0c52eede2f48cca36d954bebba91c59bb50cacb5d9eb4c8"
+  "basedOnManifest": "0770a228bda94941c958b5bf85f7cf500b8f276c55d7159b6ddd0d5adedd65bd"
 }
