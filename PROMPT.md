@@ -50,6 +50,11 @@ wait for my reaction.
    hand. Camera follows the ball, with its own view for the second playfield.
    Keyboard, gamepad and touch, wide and tall screens. A pause menu on the
    display, and a how-to-play page in it.
+   On a phone, keep what the kit's game already does and check it with
+   pictures at 390x844: the whole table fits between the dot display and the
+   bottom edge with a camera that moves, a VIEW button switches to a close
+   view that scrolls only up and down, no button sits over a ball in play, and
+   the top ten opens from a button, a key and the pause menu.
 
 7. HOW TO PLAY. Write docs/HOW-TO-PLAY.md from the rules code, with every
    number taken from the code: goal, controls, skill shot, each shot, each

@@ -185,6 +185,8 @@ A player sees the list in four places: the attract loop shows it between games, 
 
 HOW TO PLAY and TOP TEN are shown before a game and in the pause menu only, so no button sits over a ball in play. The VIEW button stays.
 
+This works for any table you build with the kit as long as it keeps the standard playfield size from `tools/layout.py`: the fit measures the table from its back wall to its apron and from side to side, and those numbers are in `fitTall`. Change them there if your table is longer, shorter or wider.
+
 `table.js` tells the camera how much of the screen the display takes (`V.cam.band`). If you put more buttons under the display, add their height there.
 
 ## What only a person can check
