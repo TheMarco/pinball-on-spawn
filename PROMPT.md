@@ -48,7 +48,8 @@ wait for my reaction.
 6. BROWSER GAME ON SPAWN. Bake the light to textures, one set per lamp group.
    Physics at 1000 steps a second. Translate the rules; do not rewrite them by
    hand. Camera follows the ball, with its own view for the second playfield.
-   Keyboard, gamepad and touch, wide and tall screens. A pause menu on the
+   Keyboard, gamepad and touch, wide and tall screens. On the keyboard the
+   Shift keys flip and the keys beside them, Z and /, nudge the table. A pause menu on the
    display, and a how-to-play page in it.
    On a phone, keep what the kit's game already does and check it with
    pictures at 390x844: the whole table fits between the dot display and the

@@ -2,7 +2,7 @@
 import { P, R, key } from "./machine.js";
 import { wake } from "./sound.js";
 export const ui = { touch: false, menu: null, onMenu() {}, box: [0, 0, 0, 0], used: 0 };
-const MAP = { ShiftLeft: "leftflipper", KeyZ: "leftflipper", ArrowLeft: "leftflipper", ControlLeft: "leftflipper", ShiftRight: "rightflipper", Slash: "rightflipper", ArrowRight: "rightflipper", ControlRight: "rightflipper", Enter: "startgame", NumpadEnter: "startgame", Digit1: "startgame", Space: "plunger", ArrowDown: "plunger", KeyA: "lefttilt", KeyD: "righttilt", KeyW: "centertilt", ArrowUp: "centertilt", Escape: "menu", KeyP: "menu", KeyM: "mute", KeyC: "view", KeyV: "voice", KeyH: "help", F1: "help", KeyT: "top" };
+const MAP = { ShiftLeft: "leftflipper", ArrowLeft: "leftflipper", ControlLeft: "leftflipper", ShiftRight: "rightflipper", ArrowRight: "rightflipper", ControlRight: "rightflipper", Enter: "startgame", NumpadEnter: "startgame", Digit1: "startgame", Space: "plunger", ArrowDown: "plunger", KeyA: "lefttilt", KeyZ: "lefttilt", KeyD: "righttilt", Slash: "righttilt", KeyW: "centertilt", ArrowUp: "centertilt", Escape: "menu", KeyP: "menu", KeyM: "mute", KeyC: "view", KeyV: "voice", KeyH: "help", F1: "help", KeyT: "top" };
 import { onJar } from '../tipJar.js';
 const held = {};
 export function press(k, d, src = "k") { // a button stays down while any key or thumb holds it

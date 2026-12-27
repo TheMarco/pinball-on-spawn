@@ -12,13 +12,13 @@ You run a lab racing three rivals to build LUMEN. Play all eight stages, raise c
 
 ## Controls
 
-- Left button (left Shift or Z): left flipper. Right button (right Shift or /): right and upper flippers together.
+- Left button (left Shift, left Control or the left arrow): left flipper. Right button (right Shift, right Control or the right arrow): right and upper flippers together.
 - In latent space the same buttons also work the two mini flippers in the box.
 - Each flip rotates the lit G-P-U lanes that way.
 - Plunger (Space): hold to pull back, release to fire.
 - Start (Space): starts a game. During ball 1 it adds a player.
 - Hold one flipper for 3.5 seconds for a status report. Hold both to bank THE LOOP or speed up the bonus.
-- Nudge keys (left, right, forward): each nudge adds 1 to a tilt count that drains 0.4 a second. Above 2: I FELT THAT. Above 4: TILT, with dead flippers and no bonus.
+- Nudge keys (Z or A from the left, / or D from the right, W or the up arrow forward; Z and / sit next to the Shift keys): each nudge adds 1 to a tilt count that drains 0.4 a second. Above 2: I FELT THAT. Above 4: TILT, with dead flippers and no bonus.
 
 <!-- 1_game.vbs 589-591, 670-675, 1780-1792, 1807-1870; 7_box.vbs 94-101 -->
 
