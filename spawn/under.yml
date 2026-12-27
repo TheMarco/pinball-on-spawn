@@ -1,0 +1,6 @@
+# one for each player, kept: see under.js
+under:
+  per: player
+  under: true
+  at: [1, 0, -60, 0]
+  size: [.01, .01, .01]

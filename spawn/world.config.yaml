@@ -1,0 +1,4 @@
+name: "Last Invention Pinball"
+description: "A whole pinball machine about the race to build the last thing we ever need to invent."
+engine:
+  core: 2

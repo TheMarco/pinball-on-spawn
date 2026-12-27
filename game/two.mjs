@@ -1,0 +1,17 @@
+// Two players in the same local room, and touch on the second: node game/two.mjs
+import fs from 'fs'; import { spawn } from 'child_process'; import { fileURLToPath } from 'url'; import { createRequire } from 'module';
+const here = fileURLToPath(new URL('..', import.meta.url)), GIT = fileURLToPath(new URL('../..', import.meta.url)); const { chromium } = createRequire(GIT + 'racer/package.json')('playwright-core');
+const srv = spawn('spawn', ['preview', '--port', '4879'], { cwd: here + 'spawn', env: { ...process.env, SPAWN_TOKEN_FILE: process.env.SPAWN_TOKEN_FILE || process.env.HOME + '/.spawn/token' } }); const quit = (n = 0) => { srv.kill(); process.exit(n); };
+const url = await new Promise((ok, no) => { let t = ''; const f = (d) => { t += d; const m = t.match(/http:\/\/\S+/); if (m) ok(m[0]); }; srv.stdout.on('data', f); srv.stderr.on('data', f); setTimeout(() => no(new Error('preview did not start ' + t)), 40000); }).catch((e) => { console.log(e.message); quit(1); });
+const open = async (name, opt) => { const c = await chromium.launchPersistentContext(here + 'build/play-profile-' + name, { channel: 'chrome', headless: false, ignoreDefaultArgs: ['--enable-automation'], args: ['--window-size=' + opt.viewport.width + ',' + (opt.viewport.height + 90), '--autoplay-policy=no-user-gesture-required'], deviceScaleFactor: 2, ...opt });
+  await c.route(/value\.[0-9a-f]{64}\.zip/, (r) => { const f = here + 'build/store/' + r.request().url().match(/value\.[0-9a-f]{64}\.zip/)[0]; if (fs.existsSync(f)) r.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'cross-origin-resource-policy': 'cross-origin', 'content-type': 'application/zip' }, body: fs.readFileSync(f) }); else r.continue(); });
+  const p = c.pages()[0] || await c.newPage(); p.on('console', (m) => { if (/machine ready/.test(m.text()) || m.type() === 'error') console.log(name, m.type(), m.text().slice(0, 300)); }); p.on('pageerror', (e) => console.log(name, 'PAGEERR', e.message.slice(0, 300))); await p.goto(url); return { c, p }; };
+const A = await open('a', { viewport: { width: 1280, height: 760 } }), B = await open('b', { viewport: { width: 430, height: 860 }, hasTouch: true });
+console.log('same room', url); await A.p.waitForTimeout(9000);
+const shot = async (n) => { await A.p.screenshot({ path: here + 'build/shots/two_a_' + n + '.png' }); await B.p.screenshot({ path: here + 'build/shots/two_b_' + n + '.png' }); };
+// A plays with keys; B only watches its own attract screen at first
+await A.p.bringToFront(); await A.p.keyboard.press('Enter', { delay: 150 }); await A.p.waitForTimeout(4000); await A.p.keyboard.down('Space'); await A.p.waitForTimeout(1100); await A.p.keyboard.up('Space'); await A.p.waitForTimeout(3000); await shot(1);
+// B starts by touch: tap, then hold the right half to pull the plunger, then tap left and right
+const hold = async (x, y, ms) => { const s = await B.c.newCDPSession(B.p); await s.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await B.p.waitForTimeout(ms); await s.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await s.detach(); };
+await B.p.bringToFront(); await hold(215, 500, 120); await B.p.waitForTimeout(4500); await hold(330, 600, 1100); await B.p.waitForTimeout(2500); await hold(100, 600, 150); await hold(330, 600, 150); await B.p.waitForTimeout(1500); await shot(2);
+await A.c.close(); await B.c.close(); quit();
