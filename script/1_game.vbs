@@ -24,7 +24,7 @@ Dim P(3, 59)
 Dim Cur, Players, BallNo, InGame, BIP, Tilted, TiltN, Waiting, GT
 Dim StageName, StageSec, CapName
 StageName = Array("DARTMOUTH 1956", "THE WINTER 1974", "TORONTO 2012", "SEOUL 2016", "THE FAB", "GIGAWATT CAMPUS", "THE EVAL LAB", "THE BOX")
-StageSec = Array(50, 55, 55, 55, 55, 60, 50, 60)
+StageSec = Array(50, 55, 55, 55, 55, 60, 60, 60)
 CapName = Array("NOTHING YET", "PERCEPTRON", "EXPERT SYSTEM", "DEEP NET", "LANGUAGE MODEL", "AGENT", "AGI")
 
 Dim ArrowL, StageL, LaneL, DataL, AgiL, MultL, DropLamp, SeedL, CapL, AliL, RedDrops, DataT, AllL(79), AllX(79), AllY(79), AllN
@@ -1239,7 +1239,7 @@ Sub ModeTick()
 		If ModeB > 1000000 Then ModeB = ModeB - 15000
 		' the model knows it is being tested: now and then an arrow points the wrong way
 		LieT = LieT + 1
-		If LieT = 60 Then LieK = NextRoad(ModeA) : Sfx "glitch", 0.5
+		If LieT = 60 And ModeIdle < 150 Then LieK = NextRoad(ModeA) : Sfx "glitch", 0.5 ' it stops lying to a player who is lost
 		If LieT >= 95 Then LieK = -1 : LieT = 0
 	End If
 	BudT = BudT - 0.1

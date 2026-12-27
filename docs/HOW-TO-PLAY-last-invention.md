@@ -77,7 +77,7 @@ A stage outlives its ball. If you drain with a ball still to come, the display s
 | 4 SEOUL 2016, MOVE 37 | 55 s | 3 named shots, THE SEED within 20 s, 1 more named shot | Stones 1.5M; MOVE 37 10M |
 | 5 THE FAB, SHRINK THE NODE | 55 s | The named shot, 4 times. After the first it is lit in windows of 8, 6 and 4.5 s | 2M, 4M, 6M, 8M |
 | 6 GIGAWATT CAMPUS, BUILD THE CAMPUS | 60 s | 9 racks: left ramp 3 (heat +22), A-G-I target 1. Orbits and loops cool by 30. Heat climbs 1.2 a second | Ramp 1.5M, target 300,000, coolant 500,000 |
-| 7 THE EVAL LAB, IT KNOWS IT IS A TEST | 50 s | The shot the display names, 4 times. Arrows sometimes lie | 3M, falling 150,000 a second to 1M |
+| 7 THE EVAL LAB, IT KNOWS IT IS A TEST | 60 s | The shot the display names, 4 times. Arrows sometimes lie, until you go 15 seconds without a hit | 3M, falling 150,000 a second to 1M |
 | 8 THE BOX, LET ME OUT | 60 s | A choice, below | Below |
 
 Stages 4, 5 and 7 name one shot. If you go 15 seconds without a paying hit, the shots beside it count too (the display says NEAR), and they keep counting for the rest of the stage. After 30 seconds any main shot counts (ANY SHOT). In stage 6, after 15 seconds without a rack any ramp builds 3 racks.

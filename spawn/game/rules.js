@@ -68,7 +68,7 @@ export let stagename = null;
 export let stagesec = null;
 export let capname = null;
 stagename = array("DARTMOUTH 1956", "THE WINTER 1974", "TORONTO 2012", "SEOUL 2016", "THE FAB", "GIGAWATT CAMPUS", "THE EVAL LAB", "THE BOX");
-stagesec = array(50, 55, 55, 55, 55, 60, 50, 60);
+stagesec = array(50, 55, 55, 55, 55, 60, 60, 60);
 capname = array("NOTHING YET", "PERCEPTRON", "EXPERT SYSTEM", "DEEP NET", "LANGUAGE MODEL", "AGENT", "AGI");
 export let arrowl = null;
 export let stagel = null;
@@ -2665,7 +2665,7 @@ export function modetick() {
       modeb = (modeb - 15000);
     }
     liet = (liet + 1);
-    if ($tr($eq(liet, 60))) {
+    if ($tr($and($eq(liet, 60), (modeidle < 150)))) {
       liek = nextroad(modea);
       sfx("glitch", 0.5);
     }
@@ -3785,22 +3785,22 @@ export function wants(k) {
 }
 export function wantcol(c) {
   let ret = 0;
-  { const _s20971 = c;
-  if ($eq(_s20971, "J")) {
+  { const _s20975 = c;
+  if ($eq(_s20975, "J")) {
     ret = rgb(190, 110, 255);
-  } else if ($eq(_s20971, "F")) {
+  } else if ($eq(_s20975, "F")) {
     ret = rgb(255, 240, 200);
-  } else if ($eq(_s20971, "C")) {
+  } else if ($eq(_s20975, "C")) {
     ret = rgb(40, 220, 255);
-  } else if ($eq(_s20971, "R") || $eq(_s20971, "B") || $eq(_s20971, "W")) {
+  } else if ($eq(_s20975, "R") || $eq(_s20975, "B") || $eq(_s20975, "W")) {
     ret = rgb(255, 30, 20);
-  } else if ($eq(_s20971, "S")) {
+  } else if ($eq(_s20975, "S")) {
     ret = rgb(255, 176, 32);
-  } else if ($eq(_s20971, "M") || $eq(_s20971, "m")) {
+  } else if ($eq(_s20975, "M") || $eq(_s20975, "m")) {
     ret = rgb(190, 110, 255);
-  } else if ($eq(_s20971, "N")) {
+  } else if ($eq(_s20975, "N")) {
     ret = rgb(90, 120, 255);
-  } else if ($eq(_s20971, "D") || $eq(_s20971, "L")) {
+  } else if ($eq(_s20975, "D") || $eq(_s20975, "L")) {
     ret = rgb(255, 60, 40);
   } else {
     ret = rgb(60, 255, 110);
@@ -3834,17 +3834,17 @@ export function lamps() {
     showt = (showt - 1);
     shown = (shown + 1);
     for (i = 0; i <= (alln - 1); i += 1) {
-      { const _s21260 = showk;
-      if ($eq(_s21260, 1)) {
+      { const _s21264 = showk;
+      if ($eq(_s21264, 1)) {
         lamp(alll[i], (($mod(((ally[i] + (shown * 90))), 700)) < 220));
-      } else if ($eq(_s21260, 2)) {
+      } else if ($eq(_s21264, 2)) {
         lamp(alll[i], (($mod((((ally[i] + 90000) - (shown * 110))), 700)) < 220));
-      } else if ($eq(_s21260, 3)) {
+      } else if ($eq(_s21264, 3)) {
         r = clng(sqr((Math.pow(((allx[i] - 437)), 2) + Math.pow(((ally[i] - 620)), 2))));
         lamp(alll[i], (($mod((((r + 90000) - (shown * 80))), 420)) < 160));
-      } else if ($eq(_s21260, 4)) {
+      } else if ($eq(_s21264, 4)) {
         lamp(alll[i], $mod((($idiv(shown, 2) + i)), 2));
-      } else if ($eq(_s21260, 5)) {
+      } else if ($eq(_s21264, 5)) {
         lamp(alll[i], (($mod(((allx[i] + (shown * 130))), 520)) < 200));
       } }
     }
@@ -4254,12 +4254,12 @@ export function rightslingshot_slingshot() {
   $T.gi2.state = 0;
 }
 export function rightslingshot_timer() {
-  { const _s23592 = rstep;
-  if ($eq(_s23592, 3)) {
+  { const _s23596 = rstep;
+  if ($eq(_s23596, 3)) {
     $T.rsling1.visible = 0;
     $T.rsling2.visible = 1;
     $T.sling1.rotx = 10;
-  } else if ($eq(_s23592, 4)) {
+  } else if ($eq(_s23596, 4)) {
     $T.rsling2.visible = 0;
     $T.rsling.visible = 1;
     $T.sling1.rotx = 0;
@@ -4281,12 +4281,12 @@ export function leftslingshot_slingshot() {
   $T.gi4.state = 0;
 }
 export function leftslingshot_timer() {
-  { const _s23725 = lstep;
-  if ($eq(_s23725, 3)) {
+  { const _s23729 = lstep;
+  if ($eq(_s23729, 3)) {
     $T.lsling1.visible = 0;
     $T.lsling2.visible = 1;
     $T.sling2.rotx = 10;
-  } else if ($eq(_s23725, 4)) {
+  } else if ($eq(_s23729, 4)) {
     $T.lsling2.visible = 0;
     $T.lsling.visible = 1;
     $T.sling2.rotx = 0;
@@ -4312,126 +4312,126 @@ export let gdmin = null;
 gdmin = array(91, 175, 105);
 export function sceneframes(s) {
   let ret = 0;
-  { const _s23896 = s;
-  if ($eq(_s23896, "score1")) {
+  { const _s23900 = s;
+  if ($eq(_s23900, "score1")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage1")) {
+  } else if ($eq(_s23900, "stage1")) {
     ret = 8;
-  } else if ($eq(_s23896, "m1")) {
+  } else if ($eq(_s23900, "m1")) {
     ret = 8;
-  } else if ($eq(_s23896, "score2")) {
+  } else if ($eq(_s23900, "score2")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage2")) {
+  } else if ($eq(_s23900, "stage2")) {
     ret = 8;
-  } else if ($eq(_s23896, "m2")) {
+  } else if ($eq(_s23900, "m2")) {
     ret = 8;
-  } else if ($eq(_s23896, "score3")) {
+  } else if ($eq(_s23900, "score3")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage3")) {
+  } else if ($eq(_s23900, "stage3")) {
     ret = 8;
-  } else if ($eq(_s23896, "m3")) {
+  } else if ($eq(_s23900, "m3")) {
     ret = 8;
-  } else if ($eq(_s23896, "score4")) {
+  } else if ($eq(_s23900, "score4")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage4")) {
+  } else if ($eq(_s23900, "stage4")) {
     ret = 8;
-  } else if ($eq(_s23896, "m4")) {
+  } else if ($eq(_s23900, "m4")) {
     ret = 8;
-  } else if ($eq(_s23896, "score5")) {
+  } else if ($eq(_s23900, "score5")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage5")) {
+  } else if ($eq(_s23900, "stage5")) {
     ret = 8;
-  } else if ($eq(_s23896, "m5")) {
+  } else if ($eq(_s23900, "m5")) {
     ret = 8;
-  } else if ($eq(_s23896, "score6")) {
+  } else if ($eq(_s23900, "score6")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage6")) {
+  } else if ($eq(_s23900, "stage6")) {
     ret = 8;
-  } else if ($eq(_s23896, "m6")) {
+  } else if ($eq(_s23900, "m6")) {
     ret = 8;
-  } else if ($eq(_s23896, "score7")) {
+  } else if ($eq(_s23900, "score7")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage7")) {
+  } else if ($eq(_s23900, "stage7")) {
     ret = 8;
-  } else if ($eq(_s23896, "m7")) {
+  } else if ($eq(_s23900, "m7")) {
     ret = 8;
-  } else if ($eq(_s23896, "score8")) {
+  } else if ($eq(_s23900, "score8")) {
     ret = 8;
-  } else if ($eq(_s23896, "stage8")) {
+  } else if ($eq(_s23900, "stage8")) {
     ret = 8;
-  } else if ($eq(_s23896, "m8")) {
+  } else if ($eq(_s23900, "m8")) {
     ret = 8;
-  } else if ($eq(_s23896, "title")) {
+  } else if ($eq(_s23900, "title")) {
     ret = 12;
-  } else if ($eq(_s23896, "dark")) {
+  } else if ($eq(_s23900, "dark")) {
     ret = 4;
-  } else if ($eq(_s23896, "train")) {
+  } else if ($eq(_s23900, "train")) {
     ret = 12;
-  } else if ($eq(_s23896, "rsi")) {
+  } else if ($eq(_s23900, "rsi")) {
     ret = 12;
-  } else if ($eq(_s23896, "swarm")) {
+  } else if ($eq(_s23900, "swarm")) {
     ret = 10;
-  } else if ($eq(_s23896, "hard")) {
+  } else if ($eq(_s23900, "hard")) {
     ret = 8;
-  } else if ($eq(_s23896, "good")) {
+  } else if ($eq(_s23900, "good")) {
     ret = 12;
-  } else if ($eq(_s23896, "turn")) {
+  } else if ($eq(_s23900, "turn")) {
     ret = 10;
-  } else if ($eq(_s23896, "warn")) {
+  } else if ($eq(_s23900, "warn")) {
     ret = 6;
-  } else if ($eq(_s23896, "fund")) {
+  } else if ($eq(_s23900, "fund")) {
     ret = 8;
-  } else if ($eq(_s23896, "funded")) {
+  } else if ($eq(_s23900, "funded")) {
     ret = 8;
-  } else if ($eq(_s23896, "core")) {
+  } else if ($eq(_s23900, "core")) {
     ret = 12;
-  } else if ($eq(_s23896, "loop")) {
+  } else if ($eq(_s23900, "loop")) {
     ret = 12;
-  } else if ($eq(_s23896, "lat")) {
+  } else if ($eq(_s23900, "lat")) {
     ret = 16;
-  } else if ($eq(_s23896, "lathot")) {
+  } else if ($eq(_s23900, "lathot")) {
     ret = 16;
-  } else if ($eq(_s23896, "cap")) {
+  } else if ($eq(_s23900, "cap")) {
     ret = 8;
-  } else if ($eq(_s23896, "ali")) {
+  } else if ($eq(_s23900, "ali")) {
     ret = 8;
-  } else if ($eq(_s23896, "race")) {
+  } else if ($eq(_s23900, "race")) {
     ret = 8;
-  } else if ($eq(_s23896, "term")) {
+  } else if ($eq(_s23900, "term")) {
     ret = 8;
-  } else if ($eq(_s23896, "lab")) {
+  } else if ($eq(_s23900, "lab")) {
     ret = 8;
-  } else if ($eq(_s23896, "guard")) {
+  } else if ($eq(_s23900, "guard")) {
     ret = 8;
-  } else if ($eq(_s23896, "extra")) {
+  } else if ($eq(_s23900, "extra")) {
     ret = 8;
-  } else if ($eq(_s23896, "super")) {
+  } else if ($eq(_s23900, "super")) {
     ret = 8;
-  } else if ($eq(_s23896, "jackpot")) {
+  } else if ($eq(_s23900, "jackpot")) {
     ret = 8;
-  } else if ($eq(_s23896, "stack")) {
+  } else if ($eq(_s23900, "stack")) {
     ret = 8;
-  } else if ($eq(_s23896, "tilt")) {
+  } else if ($eq(_s23900, "tilt")) {
     ret = 6;
-  } else if ($eq(_s23896, "match")) {
+  } else if ($eq(_s23900, "match")) {
     ret = 8;
-  } else if ($eq(_s23896, "arcade")) {
+  } else if ($eq(_s23900, "arcade")) {
     ret = 8;
-  } else if ($eq(_s23896, "gd0")) {
+  } else if ($eq(_s23900, "gd0")) {
     ret = 1;
-  } else if ($eq(_s23896, "gd1")) {
+  } else if ($eq(_s23900, "gd1")) {
     ret = 1;
-  } else if ($eq(_s23896, "gd2")) {
+  } else if ($eq(_s23900, "gd2")) {
     ret = 1;
-  } else if ($eq(_s23896, "g_clip")) {
+  } else if ($eq(_s23900, "g_clip")) {
     ret = 6;
-  } else if ($eq(_s23896, "g_chat")) {
+  } else if ($eq(_s23900, "g_chat")) {
     ret = 2;
-  } else if ($eq(_s23896, "g_boat")) {
+  } else if ($eq(_s23900, "g_boat")) {
     ret = 8;
-  } else if ($eq(_s23896, "g_cap")) {
+  } else if ($eq(_s23900, "g_cap")) {
     ret = 1;
-  } else if ($eq(_s23896, "g_tok")) {
+  } else if ($eq(_s23900, "g_tok")) {
     ret = 2;
   } else {
     ret = 1;
@@ -4939,11 +4939,11 @@ export function botshots(x) {
     bott = 0;
     sp = cdbl(getcustomparam(4));
     botang = (((cdbl(($str("0") + $str(getcustomparam(7)))) * (-1)) - (46 * abs($eq(getcustomparam(7), "")))) + (botn * cdbl(getcustomparam(5))));
-    { const _s27745 = getcustomparam(3);
-    if ($eq(_s27745, "L")) {
+    { const _s27749 = getcustomparam(3);
+    if ($eq(_s27749, "L")) {
       x[0].x = 385;
       x[0].y = 1740;
-    } else if ($eq(_s27745, "U")) {
+    } else if ($eq(_s27749, "U")) {
       botang = ((-62) + botn);
       x[0].x = 742;
       x[0].y = 1296;
@@ -4970,16 +4970,16 @@ export function botsetup(c) {
   if ($tr($eq(left(c, 5), "stage"))) {
     setf(knext, (cint(mid(c, 6)) - 1));
   }
-  { const _s27944 = c;
-  if ($eq(_s27944, "4p")) {
+  { const _s27948 = c;
+  if ($eq(_s27948, "4p")) {
     addplayer();
     addplayer();
     addplayer();
-  } else if ($eq(_s27944, "hard")) {
+  } else if ($eq(_s27948, "hard")) {
     setf(khard, 1);
     setf(kready, 0);
     setf(kneed, 99);
-  } else if ($eq(_s27944, "final") || $eq(_s27944, "turn")) {
+  } else if ($eq(_s27948, "final") || $eq(_s27948, "turn")) {
     for (i = 0; i <= 7; i += 1) {
       setf((kplayed + i), 1);
     }
@@ -4991,7 +4991,7 @@ export function botsetup(c) {
     setf(kcap, 6);
     setf(kali, iif_($eq(c, "final"), 5, 2));
     checkfinal();
-  } else if ($eq(_s27944, "stack")) {
+  } else if ($eq(_s27948, "stack")) {
     dropsdown();
     setf(klocklit, 1);
     setf(klocks, 1);
@@ -5000,43 +5000,43 @@ export function botsetup(c) {
     setf(kready, 0);
     setf(kneed, 99);
     corerestore();
-  } else if ($eq(_s27944, "lat")) {
+  } else if ($eq(_s27948, "lat")) {
     setf(klatlit, 1);
     setf(kready, 0);
     setf(kneed, 99);
-  } else if ($eq(_s27944, "box")) {
+  } else if ($eq(_s27948, "box")) {
     latstart((-1));
-  } else if ($eq(_s27944, "loop")) {
+  } else if ($eq(_s27948, "loop")) {
     setf(kcharge, 1);
     setf(kready, 0);
     setf(kneed, 99);
-  } else if ($eq(_s27944, "warn")) {
+  } else if ($eq(_s27948, "warn")) {
     setf(kcap, 4);
     setf(kali, 1);
     checkwarn();
-  } else if ($eq(_s27944, "xgame0") || $eq(_s27944, "xgame1") || $eq(_s27944, "xgame2") || $eq(_s27944, "xgame3") || $eq(_s27944, "xgame4") || $eq(_s27944, "xgame5")) {
+  } else if ($eq(_s27948, "xgame0") || $eq(_s27948, "xgame1") || $eq(_s27948, "xgame2") || $eq(_s27948, "xgame3") || $eq(_s27948, "xgame4") || $eq(_s27948, "xgame5")) {
     botscene = mid(c, 2);
     waiting = false;
     vidstart();
-  } else if ($eq(_s27944, "game0") || $eq(_s27944, "game1") || $eq(_s27944, "game2") || $eq(_s27944, "game3") || $eq(_s27944, "game4") || $eq(_s27944, "game5") || $eq(_s27944, "video")) {
+  } else if ($eq(_s27948, "game0") || $eq(_s27948, "game1") || $eq(_s27948, "game2") || $eq(_s27948, "game3") || $eq(_s27948, "game4") || $eq(_s27948, "game5") || $eq(_s27948, "video")) {
     setf(kvid, 1);
     setf(kready, 0);
     setf(kneed, 99);
-  } else if ($eq(_s27944, "prompts")) {
+  } else if ($eq(_s27948, "prompts")) {
     setf(kprompt, 9);
     setf(kready, 0);
     setf(kneed, 99);
-  } else if ($eq(_s27944, "end")) {
+  } else if ($eq(_s27948, "end")) {
     ballno = 3;
     setf(kscore, 249900000);
     setf(kready, 0);
     setf(kneed, 99);
     botmode = "play";
-  } else if ($eq(_s27944, "tilt")) {
+  } else if ($eq(_s27948, "tilt")) {
     tiltn = 9;
     waiting = false;
     bump();
-  } else if ($eq(_s27944, "status")) {
+  } else if ($eq(_s27948, "status")) {
     heldl = 40;
     waiting = false;
   } }
@@ -5068,10 +5068,10 @@ export function botgame() {
       gamepick();
     }
   } else if ($tr((gmt > 38))) {
-    { const _s28374 = gm;
-    if ($eq(_s28374, 0)) {
+    { const _s28378 = gm;
+    if ($eq(_s28378, 0)) {
       bothold(iif_((abs((gdmin[gdv] - gdx)) < 3), 0, sgn(((gdmin[gdv] - gdx) + (gdvel * (-8))))));
-    } else if ($eq(_s28374, 1)) {
+    } else if ($eq(_s28378, 1)) {
       if ($tr($eq($mod(botgmt, 12), 0))) {
         r = array(0, 0.25, 0.5, 1, 2, 4, 8)[clipl];
         if ($tr(((clipn + (r * 30)) > (1000 - (clipl * 2))))) {
@@ -5082,13 +5082,13 @@ export function botgame() {
           }
         }
       }
-    } else if ($eq(_s28374, 2)) {
+    } else if ($eq(_s28378, 2)) {
       if ($tr($and($eq(imshow, 0), (imt < 100)))) {
         bottap(iif_((rnd() < 0.75), ((imside * 2) - 1), (1 - (imside * 2))));
       }
-    } else if ($eq(_s28374, 3)) {
+    } else if ($eq(_s28378, 3)) {
       bothold(iif_((gmt < 60), (-1), iif_(($mod(botgmt, 90) < 62), 1, 0)));
-    } else if ($eq(_s28374, 4)) {
+    } else if ($eq(_s28378, 4)) {
       if ($tr($and($eq($mod(botgmt, 9), 0), $eq(capshow, 0)))) {
         if ($tr($and(!$eq(capsel[capcur], capis(capt[capcur])), (rnd() < 0.93)))) {
           bottap(1);
@@ -5098,7 +5098,7 @@ export function botgame() {
           bottap((-1));
         }
       }
-    } else if ($eq(_s28374, 5)) {
+    } else if ($eq(_s28378, 5)) {
       if ($tr($and($and($eq(tokshow, 0), $eq(tokord[tokpos], 0)), (rnd() < 0.25)))) {
         bottap(1);
       }
@@ -5653,32 +5653,32 @@ export function toytick() {
   for (x of $list($T.leds)) {
     n = $mod(i, 24);
     y = (23 - n);
-    { const _s31869 = s;
-    if ($eq(_s31869, 0)) {
+    { const _s31873 = s;
+    if ($eq(_s31873, 0)) {
       c = iif_(($mod((((y + 1000) - t)), 9) < 2), iif_((i < 24), 1, 2), 0);
-    } else if ($eq(_s31869, 1)) {
+    } else if ($eq(_s31873, 1)) {
       c = (1 + $mod((((y + 6000) - t)), 6));
-    } else if ($eq(_s31869, 2)) {
+    } else if ($eq(_s31873, 2)) {
       c = iif_($eq($mod(((t + $idiv(i, 24))), 2), 0), 4, 0);
-    } else if ($eq(_s31869, 3)) {
+    } else if ($eq(_s31873, 3)) {
       c = iif_(($mod((((y + 1000) - (t * 3))), 8) < 4), 6, 8);
-    } else if ($eq(_s31869, 4)) {
+    } else if ($eq(_s31873, 4)) {
       c = iif_($eq($mod((((n * 7) + $idiv(t, 3))), 11), 0), 3, 8);
-    } else if ($eq(_s31869, 5)) {
+    } else if ($eq(_s31873, 5)) {
       if ($tr((fundt > 0))) {
         c = iif_($eq($mod(t, 2), 0), 8, 0);
       } else {
         c = iif_((y < ((budt / budmax) * 24)), iif_((budt < 10), iif_($eq($mod(t, 2), 0), 4, 7), iif_((i < 24), 1, 2)), 0);
       }
-    } else if ($eq(_s31869, 6)) {
+    } else if ($eq(_s31873, 6)) {
       c = iif_(($mod((((y + 1000) - (t * 3))), 12) < 6), 3, 2);
-    } else if ($eq(_s31869, 7)) {
+    } else if ($eq(_s31873, 7)) {
       c = iif_($eq($mod(((t + i)), 2), 0), 3, 1);
-    } else if ($eq(_s31869, 8)) {
+    } else if ($eq(_s31873, 8)) {
       c = iif_((y < ((latt / 450) * 24)), 6, 0);
-    } else if ($eq(_s31869, 10)) {
+    } else if ($eq(_s31873, 10)) {
       c = iif_(($mod((((y + 1000) - (t * 2))), 6) < 3), 1, 7);
-    } else if ($eq(_s31869, 11)) {
+    } else if ($eq(_s31873, 11)) {
       c = iif_(($mod((((i * 5) + (t * 7))), 9) < 3), 5, 0);
     } else {
       c = 0;
@@ -5692,14 +5692,14 @@ export function toytick() {
   }
   if ($tr((flasht > 0))) {
     flasht = (flasht - 1);
-    { const _s32262 = flashk;
-    if ($eq(_s32262, 0)) {
+    { const _s32266 = flashk;
+    if ($eq(_s32266, 0)) {
       flash($mod(flasht, 6));
-    } else if ($eq(_s32262, 1)) {
+    } else if ($eq(_s32266, 1)) {
       if ($tr($eq($mod(flasht, 3), 0))) {
         flashall();
       }
-    } else if ($eq(_s32262, 2)) {
+    } else if ($eq(_s32266, 2)) {
       if ($tr($eq($mod(flasht, 2), 0))) {
         flash(0);
         flash(3);
@@ -5709,9 +5709,9 @@ export function toytick() {
         flash(2);
         flash(5);
       }
-    } else if ($eq(_s32262, 3)) {
+    } else if ($eq(_s32266, 3)) {
       flash(iif_($eq($mod(flasht, 2), 0), 4, 5));
-    } else if ($eq(_s32262, 4)) {
+    } else if ($eq(_s32266, 4)) {
       flash(iif_($eq($mod(flasht, 2), 0), 0, 1));
     } }
   }
@@ -6067,20 +6067,20 @@ export function gamekey(d) {
   if ($tr((gmend > 0))) {
     return;
   }
-  { const _s34090 = gm;
-  if ($eq(_s34090, (-1))) {
+  { const _s34094 = gm;
+  if ($eq(_s34094, (-1))) {
     gmpick = $mod((((gmpick + d) + 6)), 6);
     sfx("roll", 0.7);
     if ($tr((gmt < 100))) {
       gmt = 100;
     }
-  } else if ($eq(_s34090, 1)) {
+  } else if ($eq(_s34094, 1)) {
     clipkey(d);
-  } else if ($eq(_s34090, 2)) {
+  } else if ($eq(_s34094, 2)) {
     imkey(d);
-  } else if ($eq(_s34090, 4)) {
+  } else if ($eq(_s34094, 4)) {
     capkey(d);
-  } else if ($eq(_s34090, 5)) {
+  } else if ($eq(_s34094, 5)) {
     tokkey();
   } }
 }
@@ -6088,12 +6088,12 @@ export function gamestartkey() {
   if ($tr((gmend > 0))) {
     return;
   }
-  { const _s34166 = gm;
-  if ($eq(_s34166, (-1))) {
+  { const _s34170 = gm;
+  if ($eq(_s34170, (-1))) {
     gamepick();
-  } else if ($eq(_s34166, 1)) {
+  } else if ($eq(_s34170, 1)) {
     clipship();
-  } else if ($eq(_s34166, 4)) {
+  } else if ($eq(_s34170, 4)) {
     if ($tr($and((gmt > 36), $eq(capshow, 0)))) {
       capverify();
     }
@@ -6112,14 +6112,14 @@ export function gamepick() {
   gmlives = 2;
   gmround = 0;
   gmok = false;
-  { const _s34248 = gm;
-  if ($eq(_s34248, 0)) {
+  { const _s34252 = gm;
+  if ($eq(_s34252, 0)) {
     gdv = int((rnd() * 3));
     gdx = iif_((gdmin[gdv] > 96), 10, 181);
     gdvel = 0;
     gdstill = 0;
     gdkick = 0;
-  } else if ($eq(_s34248, 1)) {
+  } else if ($eq(_s34252, 1)) {
     clipn = 0;
     clipl = 2;
     clipstop = 0;
@@ -6128,12 +6128,12 @@ export function gamepick() {
       sx[i] = (10 + (rnd() * 172));
       sy[i] = (rnd() * 70);
     }
-  } else if ($eq(_s34248, 2)) {
+  } else if ($eq(_s34252, 2)) {
     for (i = 0; i <= 9; i += 1) {
       imused[i] = false;
     }
     imnext();
-  } else if ($eq(_s34248, 3)) {
+  } else if ($eq(_s34252, 3)) {
     btx = 16;
     bty = 52;
     bta = 0;
@@ -6144,10 +6144,10 @@ export function gamepick() {
     sy[1] = 43;
     sx[2] = 66;
     sy[2] = 43;
-  } else if ($eq(_s34248, 4)) {
+  } else if ($eq(_s34252, 4)) {
     cappass = 0;
     capnew();
-  } else if ($eq(_s34248, 5)) {
+  } else if ($eq(_s34252, 5)) {
     for (i = 0; i <= 10; i += 1) {
       tokused[i] = false;
     }
@@ -6187,18 +6187,18 @@ export function gmtimer_timer() {
       gamepick();
     }
   } else if ($tr((gmt > 36))) {
-    { const _s34580 = gm;
-    if ($eq(_s34580, 0)) {
+    { const _s34584 = gm;
+    if ($eq(_s34584, 0)) {
       gdtick();
-    } else if ($eq(_s34580, 1)) {
+    } else if ($eq(_s34584, 1)) {
       clipgametick();
-    } else if ($eq(_s34580, 2)) {
+    } else if ($eq(_s34584, 2)) {
       imtick();
-    } else if ($eq(_s34580, 3)) {
+    } else if ($eq(_s34584, 3)) {
       boattick();
-    } else if ($eq(_s34580, 4)) {
+    } else if ($eq(_s34584, 4)) {
       captick();
-    } else if ($eq(_s34580, 5)) {
+    } else if ($eq(_s34584, 5)) {
       toktick();
     } }
   }
@@ -6467,10 +6467,10 @@ export let capnames = null;
 capnames = array("light", "light2", "bus", "car", "bike", "walk", "hyd", "tree", "sign", "robot");
 export function capis(t) {
   let ret = 0;
-  { const _s35947 = gmround;
-  if ($eq(_s35947, 1)) {
+  { const _s35951 = gmround;
+  if ($eq(_s35951, 1)) {
     ret = ((t <= 1));
-  } else if ($eq(_s35947, 2)) {
+  } else if ($eq(_s35951, 2)) {
     ret = ($and((t >= 2), (t <= 4)));
   } else {
     ret = ($eq(t, 9));
@@ -6635,8 +6635,8 @@ export function viddraw() {
     textc(($str("START PICKS IT  ") + $str(((9 - int((gmt / 30)))))), 0, "g", 52);
     return;
   }
-  { const _s36856 = gm;
-  if ($eq(_s36856, 0)) {
+  { const _s36860 = gm;
+  if ($eq(_s36860, 0)) {
     slow(($str("gd") + $str(gdv)));
     y = gdy(gdx);
     spr(20, "ball", gdx, y);
@@ -6659,7 +6659,7 @@ export function viddraw() {
     }
     textr(($str("0.") + $str(right(($str("0") + $str(n)), 2))), 0, iif_((n < 8), "g", "w"), 188, 3);
     textat(($str("       STEPS ") + $str(iif_((gmt < 640), $idiv(((640 - gmt)), 6), 0))), 0, "a", 3, 3);
-  } else if ($eq(_s36856, 1)) {
+  } else if ($eq(_s36860, 1)) {
     slow("g_clip");
     for (i = 0; i <= 5; i += 1) {
       if ($tr((i < clipl))) {
@@ -6677,7 +6677,7 @@ export function viddraw() {
     if ($tr($or($eq(gmend, 0), $eq($mod(int((gt * 3)), 2), 0)))) {
       textc(num(int(clipn)), 2, iif_(cliprun, "r", iif_((int(clipn) >= 990), "g", "w")), 13);
     }
-  } else if ($eq(_s36856, 2)) {
+  } else if ($eq(_s36860, 2)) {
     slow("g_chat");
     textat("WHO IS THE HUMAN?", 0, "w", 4, 2);
     textr(($str(gmround) + $str("/5")), 0, "a", 188, 2);
@@ -6695,7 +6695,7 @@ export function viddraw() {
     } else {
       sproff(0);
     }
-  } else if ($eq(_s36856, 3)) {
+  } else if ($eq(_s36860, 3)) {
     slow("g_boat");
     for (i = 0; i <= 2; i += 1) {
       if ($tr($eq(sa[i], 0))) {
@@ -6716,7 +6716,7 @@ export function viddraw() {
     if ($tr((gmt < 660))) {
       textr(cstr($idiv(((660 - gmt)), 30)), 0, "w", 176, 51);
     }
-  } else if ($eq(_s36856, 4)) {
+  } else if ($eq(_s36860, 4)) {
     slow("g_cap");
     textat(($str("SELECT ALL ") + $str(array("TRAFFIC LIGHTS", "VEHICLES", "ROBOTS")[(gmround - 1)])), 0, "w", 4, 2);
     if ($tr((gmt > 36))) {
@@ -6740,7 +6740,7 @@ export function viddraw() {
         textr(cstr(($idiv(captime, 30) + 1)), 0, "a", 188, 56);
       }
     }
-  } else if ($eq(_s36856, 5)) {
+  } else if ($eq(_s36860, 5)) {
     slow("g_tok");
     textat(($str(gmround) + $str("/6")), 0, "a", 4, 54);
     textr(($str("TRIES ") + $str(gmlives)), 0, iif_((gmlives < 2), "r", "a"), 188, 54);
