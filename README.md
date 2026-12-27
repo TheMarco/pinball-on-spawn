@@ -181,7 +181,9 @@ A player sees the list in four places: the attract loop shows it between games, 
 `spawn/game/view.js` has two views for a tall screen, and a VIEW button (made in `spawn/table.js`) switches between them. The choice is saved for the player.
 
 - Whole table (the default): the camera swings low behind the flippers when the ball is there and climbs as the ball goes up the table. At every angle `fitTall` sets the distance so that the apron sits at the bottom edge, the back of the table stays below the dot display and the cabinet fits from side to side. Nothing is hidden under the display.
-- Close up: the view of a wide screen. It scrolls up and down with the ball and turns from side to side with it, centres again when the ball is at the flippers so both are in view, and moves over to the shooter lane for a plunge.
+- Close up: closer and lower, like the view of a wide screen. It scrolls up and down with the ball and never sideways, and the table still fits from wall to wall.
+
+HOW TO PLAY and TOP TEN are shown before a game and in the pause menu only, so no button sits over a ball in play. The VIEW button stays.
 
 `table.js` tells the camera how much of the screen the display takes (`V.cam.band`). If you put more buttons under the display, add their height there.
 
