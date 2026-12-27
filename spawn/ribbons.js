@@ -1,0 +1,1 @@
+export const schema = {skillShot:'bool', stageClear:'bool', training:'bool', miniWin:'bool', extraBall:'bool', loopBank:'bool', superJack:'bool', underGlass:'bool', replay:'bool', singularity:'bool'};

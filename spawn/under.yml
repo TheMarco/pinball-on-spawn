@@ -2,5 +2,7 @@
 under:
   per: player
   under: true
+  ribbons: {}
+  stamped: 0
   at: [1, 0, -60, 0]
   size: [.01, .01, .01]

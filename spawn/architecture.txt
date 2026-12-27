@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "basedOnSpecVersion": 52,
+  "updatedAt": "2026-12-27T17:06:29.477Z",
+  "summary": "Last Invention Pinball is a single-space, locally rendered 3D table driven by converted VBScript rules and custom physics. table.js joins simulation, controls, camera, dot display, packed assets, scores and awards.",
+  "scriptPaths": [],
+  "places": [
+    "space 1 - pinball room; table.js creates each player's local render parts and camera. under.yml seeds their persistent under/ribbons thing below the floor at [1,0,-60,0]."
+  ],
+  "kit": [
+    "interface - table.js makes the CSS HOW TO PLAY button; game/display.js draws menu/help on the dot display, with palette and round lit dots in look.js.",
+    "screens - table.js menu: Play On, How to Play, Lumen, Music, Sound, View, Leave Game; gameplay display in game/display.js; final image passes in screen.js.",
+    "mods - no mods/<name> or mod catalog is listed.",
+    "characters/models - game/store.js PARTS.parts and PARTS.at catalog table pieces; table.js loads packed meshes and game/view.js transforms them; game/physics.js simulates balls.",
+    "pictures - game/assets.js loads packed WebP; game/dotnames.js names display sprites. look.js says round lit dots on 192x64. Example: cdn/value.f8543a23aabcd323d04da521c751caf9fffa81dfc13ff5287a9c7a35a0c99cbe.zip.",
+    "sounds - game/sound.js plays fx_, vo_ and mus_ names from game/store.js packs. VO archive: cdn/value.ce65b373888d36b9ec3b3d50cabe55e533b3362d63451af842989e871049311e.zip.",
+    "effects and materials - solid.js, wire.js, clear.js and ball.js draw packed geometry with shaders; look.js owns reflections, baked lighting and material buffers; screen.js owns post passes.",
+    "repeated play parts - game/physics.js builds walls, ramps, bumpers, triggers, kickers, flippers, spinner and balls from game/tabledata.js; game/rules.js applies table rules."
+  ],
+  "roots": [
+    "world.yml - tools run in order: table, then feat.",
+    "table.js - main tool; starts the machine, loads packed assets, creates local table/camera and help UI, and runs the frame loop.",
+    "feat.js - second tool; turns player ribbon awards into medal jobs and removes completed or failed medal things."
+  ],
+  "shared": [
+    "game/store.js - packed archive paths, geometry COUNTS and PARTS names/placements; imported by game/assets.js, look.js and game/view.js.",
+    "game/tabledata.js - table layout consumed by game/physics.js to derive walls, ramps, bumpers, triggers, kickers and flippers.",
+    "game/machine.js - joins physics, generated rules and VB compatibility; table.js calls start/tick/frame and exposes P/R/T.",
+    "game/view.js - reads physics/rule state; writes poses and look.js GPU buffers, plus following or whole-table camera and screen fin values.",
+    "look.js - shared WebGPU textures, geometry buffers, lighting/material arrays and shader used by solid.js, wire.js, clear.js and ball.js.",
+    "game/assets.js and game/store.js - unpack named ZIP data, meshes and WebP; table.js loads mesh/art, game/sound.js uses pack() for audio.",
+    "game/input.js - keyboard, pad, touch UI and rule key dispatch; game/sound.js - audio context, archive groups and rule host callbacks.",
+    "board.js - score cache and request state; scoreRead.js and scorePost.js database jobs use database.sql."
+  ],
+  "ownership": [
+    "solid.js, wire.js, clear.js, ball.js - local bool render properties; draw packed geometry or instanced steel balls with their shaders/pipeline.",
+    "seat.js - local bool property; table.js marks each player's local render, camera and UI things with seat.",
+    "under.js - bool property; under.yml starts per-player under, ribbons, stamped, at and size fields, retained across rooms.",
+    "ribbons.js - bool fields skillShot, stageClear, training, miniWin, extraBall, loopBank, superJack, underGlass, replay, singularity; awards on under things.",
+    "stamped.js - u16 award bitmask on the player thing; feat.js writes bits after creating medal jobs.",
+    "medal.js - name, step, done, error job fields; feat.js destroys completed or failed medal things.",
+    "scoreRead.js - rows, done, error; scorePost.js - name, score, at, rows, done, error; board.js consumes results.",
+    "table.js - owns local loop, G aggregate, view/menu controls and seat spawns; host saved values and ONLINE/TOPn/MINE/POST map to board and local storage."
+  ],
+  "flows": [
+    "world.yml → table.js then feat.js; table.js starts game/machine.js and runs tick/frame from on(\"frame\"), using an accumulator for simulation steps.",
+    "game/input.js reads keys, pads and UI presses → game/machine.js key() and game/rules.js controls; rules call physics events and game/sound.js through VB host.",
+    "game/tabledata.js → game/physics.js creates simulation shapes; game/machine.js runs physics.step() before generated rules and timed callbacks.",
+    "game/rules.js state in P/R/T → game/view.js moves PARTS, animates pose, sets lamps/emits and updates camera state.",
+    "game/view.js writes look.js mats, glo, lamps, emits, ballsB → look.js shaders in solid.js, wire.js, clear.js and ball.js render the table.",
+    "game/view.js writes camera pose and screen fin → table.js updates camera thing; screen.js uses fin in image passes.",
+    "game/rules.js T.dmdback/vidsprites/glyphs → game/display.js draws 192x64 dots and menu/help; table.js uploads look.js dots to GPU texture.",
+    "table.js host.load/save ↔ board.js: ONLINE/TOPn/MINE read rows; POST calls best(); boardStep() spawns scoreRead/scorePost for the player.",
+    "scoreRead.js and scorePost.js jobs → board.js parses rows/mine, updates cache and destroys finished or errored job things.",
+    "highlights.js observes milestones and writes under.ribbons → feat.js observes changed ribbons/player/stamped, spawns medal and sets stamped bits.",
+    "medal.js jobs → Spawn award processing; feat.js destroys medal things when done or error is set.",
+    "game/rules.js sound requests → game/vb.js host callbacks → game/sound.js decoding/playback via game/assets.js pack() and game/store.js paths."
+  ],
+  "behaviorFamilies": [
+    "game/physics.js - shared collision/motion for walls, ramps, bumpers, triggers, kickers, flippers, spinner and balls; shape data and coordinates vary.",
+    "game/view.js - shared moving-piece transforms and lamp animation; names/placements come from game/store.js PARTS and live mechanism/rule values.",
+    "game/rules.js - converted rules for stages, scoring, multiball, display and sound; game/vb.js and game/machine.js supply its host/physics API."
+  ],
+  "probableOrphans": [],
+  "migrationNotes": [
+    "world.yml order is table then feat; table.js is the root tool and creates seat-marked geometry/camera/UI per player on this device.",
+    "game/rules.js is generated from VBScript; its header says edit script/*.vbs instead. Those source files are not listed in this tree.",
+    "game/physics.js units: 50 = one ball; x right, y toward player, z up. Simulation step is one millisecond, distinct from rendered frames.",
+    "game/store.js PARTS order, geometry COUNTS, packed meshes and look.js matrices/buffers are coupled; game/view.js indexes arrays by PARTS order.",
+    "game/display.js draws base scene, sprites and glyphs; table.js overlays menu/help. Display imagery is 192x64 dots from packed assets.",
+    "table.js stores preferences under key pinball; high scores use database jobs, while under.yml ribbon/stamped fields persist per player."
+  ],
+  "basedOnManifest": "7f9b864841af54fba0c52eede2f48cca36d954bebba91c59bb50cacb5d9eb4c8"
+}

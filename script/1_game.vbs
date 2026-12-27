@@ -1135,12 +1135,13 @@ Function ModeLine()
 		Case 1 : ModeLine = IIf_(ModeA >= 60, "ANY SHOT: PERCEPTRON", "SPINNER AND BUMPERS " & Int(ModeA / 60 * 100) & "%")
 		Case 2 : ModeLine = "R-E-D TARGETS: LAYER " & (ModeC + 1) & " OF 3"
 		Case 3 : ModeLine = IIf_(ModeC = 3, "MOVE 37: THE SEED " & Int(ModeB / 10), "STONE " & (ModeC + 1) & ": " & ModeAim)
-		Case 4 : ModeLine = Array("7", "5", "3", "2")(IIf_(ModeC > 3, 3, ModeC)) & " NM: " & IIf_(FabOn, ModeAim, "WAIT FOR IT")
-		Case 5 : ModeLine = "RACKS " & ModeC & " OF 9  HEAT " & Int(ModeA) & "%"
+		Case 4 : ModeLine = Array("7", "5", "3", "2")(IIf_(ModeC > 3, 3, ModeC)) & " NM: " & IIf_(FabOn Or ModeIdle >= 150, ModeAim, "WAIT FOR IT")
+		Case 5 : ModeLine = IIf_(ModeIdle >= 150 And Int(GT) Mod 2 = 0, "ANY RAMP BUILDS", "RACKS " & ModeC & " OF 9  HEAT " & Int(ModeA) & "%")
 		Case 6 : ModeLine = "TRUST ME: " & ModeAim
 		Case 7 : ModeLine = IIf_(Int(GT / 2) Mod 2 = 0, RoadName(ModeA) & " PAYS " & Mil(ModeB), "REFUSE: R-E-D  " & ModeC & " OF 3")
 	End Select
 End Function
+Dim IdleKeep : IdleKeep = 0
 Dim ModeIdle : ModeIdle = 0 ' tenths of a second since this stage last paid
 ' A stage that names one shot helps a player who cannot find it: after 15 seconds without a hit the shots beside it count too, after 30 any main shot does.
 Function ModeNear(k)
@@ -1164,14 +1165,14 @@ Function ModeWants(k) ' is this shot worth something to the stage?
 		Case 1 : If ModeA >= 60 Then ModeWants = (k < 7) Else ModeWants = (k = 0)
 		Case 2 : ModeWants = False
 		Case 3 : If ModeC = 3 Then ModeWants = (k = 7) Else ModeWants = ModeNear(k)
-		Case 4 : ModeWants = (ModeNear(k) And FabOn)
-		Case 5 : ModeWants = (k = 1 Or k = 0 Or k = 6 Or k = 2 Or k = 4)
+		Case 4 : ModeWants = (ModeNear(k) And (FabOn Or ModeIdle >= 150))
+		Case 5 : ModeWants = (k = 1 Or k = 0 Or k = 6 Or k = 2 Or k = 4 Or (ModeIdle >= 150 And (k = 3 Or k = 5)))
 		Case 6 : ModeWants = ModeNear(k)
 		Case 7 : ModeWants = (k = ModeA)
 	End Select
 End Function
 Sub ModePay(ByVal n, a) ' a hit in a stage
-	ModeIdle = 0 : AddScore n * RaceK : ModeSum = ModeSum + Award : BudT = BudT + 8 : If BudT > BudMax Then BudT = BudMax
+	ModeIdle = IIf_(ModeIdle >= 150, 150, 0) : AddScore n * RaceK : ModeSum = ModeSum + Award ' a player who needed the wider aim keeps it : BudT = BudT + 8 : If BudT > BudMax Then BudT = BudMax
 	Say "m" & (ModeN + 1), a, Num(Award), 15, 3 : Sfx "shot", 0.9 : Show 2, 8
 End Sub
 Sub Thaw(n)
@@ -1206,16 +1207,16 @@ Sub ModeShot(k)
 			ModeC = ModeC + 1 : ModePay 2000000 * ModeC, Array("7", "5", "3", "2")(ModeC - 1) & " NANOMETRES" : ModeA = NextRoad(k) : ModeT = 0
 			If ModeC >= 4 Then ModeDone
 		Case 5
-			If k = 1 Then
+			If k = 1 Or k = 3 Or k = 5 Then ' the left ramp builds; after 15 seconds without a rack any ramp does
 				ModeC = ModeC + 3 : ModeA = ModeA + 22 : ModePay 1500000, "3 RACKS  HEAT " & Int(ModeA) & "%"
 				If ModeC >= 9 Then ModeDone
 			Else
 				ModeA = ModeA - 30 : If ModeA < 0 Then ModeA = 0
-				ModePay 500000, "COOLANT  HEAT " & Int(ModeA) & "%" : Sfx "cool", 0.8
+				IdleKeep = ModeIdle : ModePay 500000, "COOLANT  HEAT " & Int(ModeA) & "%" : Sfx "cool", 0.8 : ModeIdle = IdleKeep ' cooling is not building: the wait for help goes on
 			End If
 		Case 6
-			ModeC = ModeC + 1 : ModePay Fix(ModeB / 1000) * 1000, "BENCHMARK " & ModeC & " OF 5" : ModeB = 3000000 : ModeA = NextRoad(k) : LieK = -1
-			If ModeC >= 5 Then ModeDone
+			ModeC = ModeC + 1 : ModePay Fix(ModeB / 1000) * 1000, "BENCHMARK " & ModeC & " OF 4" : ModeB = 3000000 : ModeA = NextRoad(k) : LieK = -1
+			If ModeC >= 4 Then ModeDone
 	End Select
 End Sub
 Sub ModeTick()

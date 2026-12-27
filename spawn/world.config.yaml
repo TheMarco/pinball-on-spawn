@@ -1,4 +1,17 @@
 name: "Last Invention Pinball"
-description: "A whole pinball machine about the race to build the last thing we ever need to invent."
+description: "What if artificial superintelligence is the last thing humanity ever invents? Train an AI on a pinball machine. Hit the left ramp to make it smarter, the right to keep it aligned. Race through eight stages, unleash multiball, and face the Singularity. Your shots decide how it ends."
 engine:
   core: 2
+
+achievements:
+  skillShot: {"name": "Right on Cue", "description": "Land a Few-Shot or Zero Shot.", "trophy": "trophies/skillShot.json"}
+  stageClear: {"name": "On Budget", "description": "Complete a timed stage.", "trophy": "trophies/stageClear.json"}
+  training: {"name": "Training Run", "description": "Lock enough balls to start Training Run.", "trophy": "trophies/training.json"}
+  miniWin: {"name": "Tiny Arcade", "description": "Win a mini game on the display.", "trophy": "trophies/miniWin.json"}
+  extraBall: {"name": "Still My Turn", "description": "Earn an extra ball.", "trophy": "trophies/extraBall.json"}
+  loopBank: {"name": "Around Again", "description": "Break the Loop record and bank the laps.", "trophy": "trophies/loopBank.json"}
+  superJack: {"name": "Down the Middle", "description": "Collect the middle ramp super jackpot in Training Run or Self-Improvement.", "trophy": "trophies/superJack.json"}
+  underGlass: {"name": "Hidden Feature", "description": "Score a jackpot in Latent Space.", "trophy": "trophies/underGlass.json"}
+  replay: {"name": "Knock Knock", "description": "Score 250 million in a single game.", "trophy": "trophies/replay.json"}
+  singularity: {"name": "Next Generation", "description": "Win the Singularity finale.", "trophy": "trophies/singularity.json"}
+cover: "https://spawnfile.io/dev/character-assets/1798391096395-box-art-ea14393c-1df3-4b74-b696-19713dec62b9-keyart-the-look-asked-for-1798391076824-1798391096395-x1536.webp"

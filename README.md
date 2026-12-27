@@ -174,6 +174,8 @@ Four files in `spawn/` make it, and they work for any table as they stand:
 
 The rules never see Spawn. They read and write through the same door as their saved values (`LoadValue` and `SaveValue`): `ONLINE`, `TOP0` to `TOP9` and `MINE` to read, `POST` to send a finished score. `spawn/table.js` answers those from the board. In Visual Pinball nothing answers, so the desktop table keeps its own five lines with initials. Scores travel as text because pinball scores outgrow 32 bits.
 
+A player sees the list in four places: the attract loop shows it between games, a TOP TEN button sits beside HOW TO PLAY, a key opens it (T in The Last Invention, B in Sol Chaser, where T was taken), and the pause menu has a TOP TEN line. The page is drawn on the dot display by `spawn/table.js` from `board.rows`, five places a page, the flippers turn it, and the player's own line has its own colour. If the player is below tenth place, the bottom line gives their place and score. On a phone the button is left out for room; the attract loop and the pause menu show the list there.
+
 ## What only a person can check
 
 The agent will tell you these are untested, and it is right:
