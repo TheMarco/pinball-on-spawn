@@ -359,9 +359,11 @@ Sub LoadScores()
 			a = Split(v, "|") : If UBound(a) = 1 Then HSN(i) = a(0) : HSS(i) = CDbl(a(1))
 		End If
 	Next
+	LoopBest = 4 : v = LoadValue(cGame, "LOOP") : If v <> "" Then LoopBest = CLng(v) : If LoopBest < 4 Or LoopBest > 9 Then LoopBest = 4
 End Sub
 Sub SaveScores() ' the test robot does not get to keep its scores
 	Dim i : If BotMode <> "" Then Exit Sub
+	SaveValue cGame, "LOOP", CStr(LoopBest)
 	For i = 0 To 4 : SaveValue cGame, "HS" & i, HSN(i) & "|" & FixS(HSS(i)) : Next
 End Sub
 Function Rank(s)
@@ -567,7 +569,7 @@ Sub AttractDraw()
 		Case 8 : Scene "rsi" : TextC "IT IMPROVES", 1, "w", 3 : TextC "ITSELF", 1, "w", 22 : TextC "YOU ARE STILL NEEDED. FOR NOW.", 0, "c", 51
 		Case 9 : Scene "m8" : TextC "DO NOT OPEN", 1, "r", 2 : TextC "THE BOX", 2, "w", 19
 		Case 10 : Scene "swarm" : TextC "SWARM", 2, "w", 2 : TextC "COPIES OF COPIES", 0, "c", 51
-		Case 12 : Scene "loop" : TextC "THE LOOP", 2, "w", 2 : TextC "EVERY LAP DOUBLES", 0, "c", 51
+		Case 12 : Scene "loop" : TextC "THE LOOP", 2, "w", 2 : TextC "RECORD: " & LoopBest & " LAPS BANKED", 0, "c", 51
 		Case 13 : Scene "lathot" : TextC "LATENT SPACE", 1, "w", 3 : TextC "FIND THE FEATURE", 1, "c", 42
 		Case 14 : Scene "arcade" : TextC "SIX GAMES", 2, "w", 3 : TextC "ONE OF THEM IS A CAPTCHA", 0, "c", 51
 		Case 11 : Scene "turn" : TextC "ALIGN IT", 1, "w", 3 : TextC "BEFORE IT IS TOO LATE", 0, "r", 51
@@ -591,6 +593,7 @@ Sub AddPlayer()
 	If Players < 4 And BallNo = 1 Then Players = Players + 1 : Say "title", "PLAYER " & Players, "ANOTHER LAB", 18, 6 : Sfx "checkpoint", 0.6
 End Sub
 
+Dim GraceT : GraceT = 0
 Dim LaneBall, LaneT, AutoQ, SaverT, SaveNext, Skill, SkillT, SuperSkill, LaneOn(2), Mult, HoldMult, Shots, BallChains, FlightsBall : LaneT = 0 : AutoQ = 0 : HoldMult = False
 Sub NewBall(auto)
 	Dim i
@@ -599,7 +602,7 @@ Sub NewBall(auto)
 		If Not HoldMult Then Mult = 1
 		HoldMult = False
 		For i = 0 To 2 : LaneOn(i) = False : Next
-		Skill = Int(Rnd * 3) : SkillT = 0 : SaverT = 0 : WarnT = 0
+		Skill = Int(Rnd * 3) : SkillT = 0 : SaverT = 0 : GraceT = 0 : WarnT = 0
 		OrbitGate.IsDropped = False
 		ModeN = -1 : FundT = 0 : LoopStop
 		Music F(kNext) + 1 : DropsUp : CoreRestore
@@ -639,8 +642,8 @@ Sub Drain_Hit()
 	If Not InGame Then Exit Sub
 	Cnt 12
 	If Not Tilted Then
-		If SaverT > 0 Or SaveNext Then
-			Cnt 13 : If Not AnyMB Then Say "guard", "ROLLED BACK", "TO THE LAST CHECKPOINT", 18, 2
+		If SaverT > 0 Or GraceT > 0 Or SaveNext Then
+			GraceT = 0 : Cnt 13 : If Not AnyMB Then Say "guard", "ROLLED BACK", "TO THE LAST CHECKPOINT", 18, 2
 			SaveNext = False : Sfx "save", 0.8 : NewBall True : Exit Sub
 		End If
 		If BIP = 0 And MbQ = 0 And F(kGuard) > 0 Then
@@ -870,8 +873,12 @@ Sub tBoost_Hit()
 		LoopSide = 0
 	End If
 End Sub
+Dim LoopBest : LoopBest = 4 ' most laps ever banked on this machine: beating it pays, and the machine remembers
 Sub LoopBank(why)
 	If Not LoopOn Then Exit Sub
+	If LoopLaps > LoopBest And LoopLaps < 10 Then
+		LoopBest = LoopLaps : LoopSum = LoopSum + 5000000 : why = "LOOP RECORD: " & LoopLaps & " LAPS" : SaveScores : Sfx "checkpoint", 0.9
+	End If
 	LoopStop : AddScore LoopSum : MsgClear : Say "loop", why, Num(Award), 24, 5 : Sfx "jackpot", 0.9 : Show 3, 16 : If SaverT < 50 Then SaverT = 50
 End Sub
 Sub LoopStop()
@@ -1785,7 +1792,8 @@ Sub GameTimer_Timer()
 	Else
 		StatT = 0 : StatPage = 0
 	End If
-	If SaverT > 0 And Not Waiting And MbQ = 0 And TermT = 0 And LabT = 0 Then SaverT = SaverT - 1
+	If SaverT > 0 And Not Waiting And MbQ = 0 And TermT = 0 And LabT = 0 Then SaverT = SaverT - 1 : If SaverT = 0 Then GraceT = 20 ' the lamp is out, the save holds two seconds more
+	If GraceT > 0 Then GraceT = GraceT - 1
 	If ComboT > 0 Then ComboT = ComboT - 1
 	If SkillT > 0 Then SkillT = SkillT - 1
 	If DblT > 0 And Not Waiting Then DblT = DblT - 1

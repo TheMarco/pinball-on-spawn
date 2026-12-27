@@ -191,6 +191,8 @@ The agent will tell you these are untested, and it is right:
 - The blank table's helper script and system fonts are other people's work. Start with your own.
 - Flippers stayed up or did nothing after some key presses, on both tables. Browsers lose key releases: with both Shift keys down, letting one go sends no event; while Command is down no other key reports its release; a key held while the window loses focus only sends repeats afterwards. Read the modifier state on every key event, let go of keys the browser no longer holds, and treat a repeat as a press. `spawn/game/input.js` does this. Test it with those event sequences, since a robot never presses keys.
 - The pause menu's last line used a text colour the display did not have and was never drawn. Nothing reported it. Picture every menu page.
+- A saved value crashed nothing in 25 robot games, because robots have nothing saved. New code that reads a stored record called a function the translator did not know. `node game/vbs2js.mjs` prints the count of table objects: if it rises after a rules change, a name was not understood. Test the path with a stored value.
+- Letting the drop targets stand up again after a lock looked like a missing feature. Measured, it tripled an expert's multiballs and score. Measure a rule change with the robots before keeping it.
 
 ## Credits
 
