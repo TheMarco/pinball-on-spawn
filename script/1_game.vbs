@@ -612,7 +612,7 @@ End Sub
 
 '---------------------------------------------------------------- game flow
 Sub StartGame()
-	SetBits = 0
+	SetBits = 0 : ResN(0) = -1 : ResN(1) = -1 : ResN(2) = -1 : ResN(3) = -1
 	Dim i, j
 	Players = 1 : Played1 = True
 	For i = 0 To 3
@@ -666,6 +666,7 @@ Sub tTop_Hit()   ' ball has come over the top: the race is on
 	If Waiting Then
 		Waiting = False : SaverT = SaverSeconds * 10 : SkillT = IIf_(SuperSkill, 90, 40)
 		If SuperSkill Then Say "stage" & (F(kNext) + 1), "ZERO SHOT", "MIDDLE RAMP OR THE SEED", 18, 3
+		If ResN(Cur) >= 0 Then StageResume
 	End If
 End Sub
 
@@ -694,8 +695,26 @@ Function StagesAt(v) ' how many stages have been seen (1) or finished (2)
 	Next
 End Function
 Function BonusNow() : BonusNow = Shots * 50000 + BallChains * 250000 + StagesAt(2) * 1000000 + F(kFlights) * 100000 : End Function
+' A stage outlives its ball: it waits, with what it had, and goes on when the same player's next ball is in play. Only the last ball or a tilt ends it.
+Dim ResN(3), ResA(3), ResB(3), ResC(3), ResBud(3), ResMax(3), ResSum(3), ResFund(3)
+Sub StageHold()
+	ResN(Cur) = ModeN : ResA(Cur) = ModeA : ResB(Cur) = ModeB : ResC(Cur) = ModeC : ResBud(Cur) = BudT : ResMax(Cur) = BudMax : ResSum(Cur) = ModeSum : ResFund(Cur) = FundUsed
+	ModeN = -1 : FundT = 0 : MagOn = False : LieK = -1 : Cnt 61
+	Say "fund", "STAGE ON HOLD", "IT GOES ON NEXT BALL", 20, 4
+End Sub
+Sub StageResume()
+	Dim n : n = ResN(Cur) : ResN(Cur) = -1 : If n < 0 Or ModeN >= 0 Then Exit Sub
+	ModeStart n
+	ModeA = ResA(Cur) : ModeB = ResB(Cur) : ModeC = ResC(Cur) : ModeSum = ResSum(Cur) : FundUsed = ResFund(Cur) : BudMax = ResMax(Cur)
+	BudT = ResBud(Cur) : If BudT < 250 Then BudT = 250 ' at least 25 seconds to go on with
+	If BudT > BudMax Then BudT = BudMax
+	If n = 3 And ModeC = 3 Then ModeB = 200
+	If n = 5 And ModeA > 50 Then ModeA = 50 ' the campus cooled while it waited
+End Sub
 Sub EndBall()
-	If ModeN >= 0 Then ModeEnd False
+	If ModeN >= 0 Then
+		If (BallNo < BallsPerGame Or F(kExtra) > 0) And Not Tilted And FundT = 0 Then StageHold Else ModeEnd False
+	End If
 	EndMultiballs : VoiceStop : MsgClear : MagOn = False : StatPage = 0 : WarnT = 0 : LoopStop : CoreEmpty
 	If Tilted Then AfterBonus : Exit Sub
 	BonS(0) = Shots & IIf_(Shots = 1, " SHOT", " SHOTS") : BonV(0) = Shots * 50000
@@ -1107,7 +1126,7 @@ Function NextRoad(o) ' one of the seven main shots, not the one just taken
 	NextRoad = r
 End Function
 Function FabOn() ' the fab's shot is lit for a shorter time on every node
-	Dim w : w = Array(999, 60, 35, 20)(IIf_(ModeC > 3, 3, ModeC))
+	Dim w : w = Array(999, 80, 60, 45)(IIf_(ModeC > 3, 3, ModeC))
 	FabOn = (ModeC = 0) Or ((ModeT Mod (w * 2)) < w)
 End Function
 Function ModeLine()

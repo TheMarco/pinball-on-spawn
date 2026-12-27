@@ -67,13 +67,15 @@ The TERMINAL (left saucer, 50,000) starts the lit stage. After a stage ends, any
 
 Each paying hit adds 8 seconds of BUDGET, up to the stage maximum. Completing pays 10,000,000 times your finished stages, plus 100,000 per second left. At zero you get OUT OF BUDGET once per stage: 15 seconds to hit a side ramp for SERIES B (1,000,000 and 25 more seconds). Otherwise it is STAGE OVER: seen, not finished.
 
+A stage outlives its ball. If you drain with a ball still to come, the display says STAGE ON HOLD and the stage goes on, with its progress and at least 25 seconds, as soon as your next ball is in play. Only your last ball or a tilt ends it.
+
 | Stage and title | Budget | What to shoot | Hits pay |
 |---|---|---|---|
 | 1 DARTMOUTH 1956, THE SUMMER PROJECT | 50 s | 3 different main shots | 2M, 4M, 6M |
 | 2 THE WINTER 1974, NO FUNDING | 55 s | Thaw 60 points (spin 1, bumper 2, main shot 12), then any main shot | PERCEPTRON 8M |
 | 3 TORONTO 2012, TWO GRAPHICS CARDS | 55 s | All of R-E-D, 3 times. Each layer cuts the maximum budget 12 s | Target 400,000 x layer; layers 2M, 4M, 6M |
 | 4 SEOUL 2016, MOVE 37 | 55 s | 3 named shots, THE SEED within 20 s, 1 more named shot | Stones 1.5M; MOVE 37 10M |
-| 5 THE FAB, SHRINK THE NODE | 55 s | The named shot, 4 times. After the first it is lit in windows of 6, 3.5 and 2 s | 2M, 4M, 6M, 8M |
+| 5 THE FAB, SHRINK THE NODE | 55 s | The named shot, 4 times. After the first it is lit in windows of 8, 6 and 4.5 s | 2M, 4M, 6M, 8M |
 | 6 GIGAWATT CAMPUS, BUILD THE CAMPUS | 60 s | 9 racks: left ramp 3 (heat +22), A-G-I target 1. Orbits and loops cool by 30. Heat climbs 1.2 a second | Ramp 1.5M, target 300,000, coolant 500,000 |
 | 7 THE EVAL LAB, IT KNOWS IT IS A TEST | 50 s | The shot the display names, 5 times. Arrows sometimes lie | 3M, falling 150,000 a second to 1M |
 | 8 THE BOX, LET ME OUT | 60 s | A choice, below | Below |

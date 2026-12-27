@@ -4,7 +4,7 @@
 ' -c2 play  : plays whole games            -c2 shots -c3 L|R|U -c4 speed -c5 step : fires balls from a flipper along a fan of angles
 Dim BotMode, BotT, BotL, BotR, BotN, BotAng, BotV, BotLog, BotStuck, BotX, BotY
 Dim BotC(63), BotNames
-BotNames = Split("orbL rampL loopL rampC loopR rampR orbR target bank lanes3 pop outlane drain saved stage done broke funded rampLin rampRin endL endR spin tilt flips terminal lab seed rampCin initials match magnet guard xball skill prompt stack super jackpot rsi swarm hard final won video gamewin drop drops3 train lock lat latjack capup aliup warn incident lap loopmode out flight endC x x x", " ")
+BotNames = Split("orbL rampL loopL rampC loopR rampR orbR target bank lanes3 pop outlane drain saved stage done broke funded rampLin rampRin endL endR spin tilt flips terminal lab seed rampCin initials match magnet guard xball skill prompt stack super jackpot rsi swarm hard final won video gamewin drop drops3 train lock lat latjack capup aliup warn incident lap loopmode out flight endC hold x x", " ")
 BotMode = ""
 Sub Cnt(i) : BotC(i) = BotC(i) + 1 : If BotMode = "shots" Then BotLog = BotLog & BotNames(i) & " "
 End Sub
@@ -13,7 +13,7 @@ Dim BotTot(63)
 Sub BotReport() : BotCount "REPORT", True : End Sub
 Sub BotCount(w, fin)
 	Dim i, s : s = ""
-	For i = 0 To 60 : If BotC(i) > 0 Then s = s & BotNames(i) & "=" & BotC(i) & " "
+	For i = 0 To 63 : If BotC(i) > 0 Then s = s & BotNames(i) & "=" & BotC(i) & " "
 	If fin Then BotC(i) = 0
 	Next
 	Debug.Print "BOT " & w & " t=" & Int(BotT / 100) & " score=" & Num(P(0, kScore)) & IIf_(Players > 1, " / " & Num(P(1, kScore)) & " / " & Num(P(2, kScore)) & " / " & Num(P(3, kScore)), "") & " | " & s & " searches=" & Searches & " rescues=" & Rescues & " flipspeed avg=" & Int(BotVSum / (BotVN + 0.001)) & " max=" & Int(BotVMax)
